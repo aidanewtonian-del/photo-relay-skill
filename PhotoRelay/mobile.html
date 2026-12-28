@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4f7fb">
+<meta name="mobile-web-app-capable" content="yes">
+<title>拍给电脑</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--blue:#204ed4;--ink:#142744;--muted:#526580;--teal:#087869}
+body{margin:0;color:var(--ink);background:#f4f7fb;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:490px;padding:calc(22px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));margin:auto}
+header,.row,.pill,button,.brand,.mark,.note{display:flex;align-items:center}
+header{justify-content:space-between;gap:10px;margin:0 2px 26px}
+.brand{font-size:20px;font-weight:760;gap:10px;letter-spacing:.02em}
+.mark{justify-content:center;background:var(--blue);color:white;border-radius:12px;width:36px;height:36px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+.pill{font-size:13px;font-weight:600;gap:7px;background:#e5ebf4;color:var(--muted);border-radius:30px;padding:6px 12px}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.online{color:#076c59;background:#def4ed}
+.pill.offline{color:#974217;background:#fcebdc}
+section{padding:30px 20px 20px;border:1px solid #dfe7f1;border-radius:26px;text-align:center;background:#fff;box-shadow:0 8px 22px #112e5c07}
+.hero{display:grid;place-items:center;margin:0 auto 15px;width:94px;height:94px;border-radius:50%;background:#eff5ff}
+.hero svg{display:none;grid-area:1/1;width:82px;height:82px}
+.hero[data-icon=take] .take,.hero[data-icon=done] .done,.hero[data-icon=idle] .idle,.hero[data-icon=busy] .busy{display:block}
+.hero[data-icon=idle]{background:#eff2f7}
+.hero[data-icon=done]{background:#e4f8f2}
+.busy{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.busy{animation:none}}
+h1{font-size:25px;line-height:1.35;letter-spacing:.01em;margin:0 0 10px}
+p{margin:0;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+#desc{min-height:3.1em;margin:0 auto 17px;max-width:22em}
+button{appearance:none;border:1px solid transparent;justify-content:center;gap:10px;cursor:pointer;touch-action:manipulation;color:var(--blue);background:#eef3ff;border-radius:15px;min-height:52px;width:100%;font:inherit;font-weight:650;padding:10px}
+button:active:enabled{transform:translateY(1px)}
+button:focus-visible,#editSwitch:focus-within,textarea:focus-visible{outline:3px solid #0a8475;outline-offset:3px}
+#camera,#finish{min-height:56px;background:var(--blue);color:white;font-size:18px;box-shadow:0 6px 14px #1649d225}
+#album{margin-top:12px}
+#editSwitch{display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;padding:12px 13px;margin-bottom:16px;background:#f5f8fd;border-radius:15px;border:1px solid #dfe6f1;color:#233c60}
+#editSwitch.on{background:#edf4ff;border-color:#9cb9ff}
+#editSwitch svg{width:21px;height:21px;color:var(--blue)}
+#editSwitch b{font-size:15px}
+#switchHint{display:block;font-size:12px;margin-top:2px;color:var(--muted)}
+#annotate{flex:none;appearance:none;background:#a5b4c8;width:44px;height:26px;border-radius:20px;margin:0 0 0 auto;padding:3px;cursor:pointer}
+#annotate::after{content:"";display:block;background:white;border-radius:50%;width:20px;height:20px;box-shadow:0 1px 4px #132c5a3d}
+#annotate:checked{background:var(--blue)}
+#annotate:checked::after{transform:translateX(18px)}
+.row{justify-content:space-between;font-size:13px;color:var(--muted);margin:20px 2px 0}
+.row span{display:flex;align-items:center;gap:6px}
+.row svg{width:17px;height:17px;color:var(--teal)}
+#notice{border-radius:14px;text-align:left;margin:16px 0 0;padding:13px 15px;background:#e2f6ef;color:#066957;font-size:14px;overflow-wrap:anywhere}
+#notice.warn{background:#fff2df;color:#833b13}
+#retry{background:white;color:#793b1b;margin-top:12px;border-color:#ebccae;min-height:44px}
+.note{align-items:flex-start;gap:11px;margin:22px 6px 0;color:#576c86}
+.note svg{width:20px;height:20px;margin-top:1px}
+.note p{font-size:14px;line-height:1.65}
+.note strong{color:#304866}
+#fixedLink{display:inline-block;color:var(--blue);font-weight:650;text-decoration:none;padding:9px 0 4px}
+details{margin:17px 6px 0}
+summary{font-size:14px;color:#355587;cursor:pointer;padding:6px 0}
+details p{font-size:13px;padding:4px 0}
+body.editing main{max-width:680px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
+body.editing header{margin:0 4px 11px}
+body.editing .note,body.editing details{display:none}
+body.editing .brand{font-size:17px}
+body.editing .mark{width:32px;height:32px;border-radius:10px}
+#editor{text-align:left;padding:12px 12px 14px;border-radius:20px}
+.editHeader,.toolBar,.colors,.swatches,.editBottom,.inputLabel{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.editHeader{padding:0 2px 10px}
+.editHeader h2{font-size:18px;line-height:1.35;margin:0 0 3px}
+.editHeader p{font-size:12px}
+#editor button{width:auto;border-radius:11px;min-height:42px;font-size:14px;padding:7px 9px;gap:5px}
+#editor button svg{width:20px;height:20px}
+#editor .subtle{background:transparent;color:var(--muted)}
+#editor button:disabled{opacity:.46;cursor:default;box-shadow:none}
+#editor #cancel{white-space:nowrap;color:#526580;border:1px solid #d8e1ef;flex:none}
+#stage{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:13px;background:#152537;min-height:112px}
+#paper{position:relative;width:100%;width:min(100%,calc(45vh * var(--ratio,1)));line-height:0}
+#photoPreview{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+#drawing{cursor:crosshair;touch-action:none;position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-tap-highlight-color:transparent}
+.toolBar{margin:9px 0 4px;gap:3px}
+#editor .toolBar button{color:#485c79;background:transparent;font-weight:520;flex:1;white-space:nowrap;padding:6px 4px}
+#editor .toolBar button[aria-pressed=true]{background:#eaf1ff;color:#163fb9;font-weight:700}
+.colors{margin-bottom:6px}
+.swatches{gap:0}
+#editor .swatches button{background:none;padding:0;width:36px;min-height:40px}
+.swatches button::before{content:"";background:var(--swatch);border:2px solid #fff;outline:1px solid #d9e0eb;border-radius:50%;width:22px;height:22px}
+.swatches button[aria-pressed=true]::before{outline:2px solid var(--ink)}
+.history{display:flex}
+.inputLabel{margin:4px 2px 6px;color:#304866;font-size:14px;font-weight:650}
+.inputLabel span{font-size:12px;font-weight:400;color:var(--muted)}
+#note{display:block;width:100%;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);padding:10px 12px;border-radius:12px;border:1px solid #cbd7e8;resize:vertical;background:#f9fbfe;min-height:68px;max-height:230px}
+#note::placeholder{font-size:14px;color:#697e99}
+.editBottom{margin-top:12px;gap:10px}
+#editor #finish{font-size:16px;flex:1;min-height:50px}
+#editor #plain{min-width:32%;min-height:50px}
+#editAlert{margin:8px 0 0;background:#fff3df;color:#813c0d;font-size:14px;padding:10px 12px;border-radius:11px}
+.editHelp{font-size:12px;margin:10px 2px 0;color:#58708a;text-align:center}
+[hidden]{display:none!important}
+@media(max-height:680px),(max-width:355px){main{padding:14px}header{margin-bottom:14px}section{padding:17px 15px}.hero{width:84px;height:84px;margin-bottom:14px}.hero svg{width:62px;height:62px}h1{font-size:22px}#desc{margin-bottom:14px}.note{margin-top:16px}}
+@media(min-height:850px){main{padding-top:42px}header{margin-bottom:36px}section{padding:42px 26px 25px}.hero{margin-bottom:26px}}
+@media(max-width:365px){#editor .toolBar button{flex-direction:column;gap:2px;font-size:12px}#editor .history button{font-size:13px;padding:4px 5px}.history svg{display:none}#editor .swatches button{width:31px}#editSwitch svg{display:none}#editSwitch{padding:10px}.editHeader p{font-size:11px}}
+@media(max-height:725px){#paper{width:min(100%,calc(39vh * var(--ratio,1)))}.editHelp{font-size:11px}.editHeader{padding-bottom:6px}.toolBar{margin-top:4px}.inputLabel{margin-top:0}.history button{min-height:38px}.editBottom{margin-top:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4"/><circle cx="19" cy="9" r=".6" stroke="#6ff4ce"/></svg></span>拍给电脑</div>
+  <span id="status" class="pill" role="status">连接中</span>
+</header>
+<section id="home">
+  <div class="hero" id="hero" data-icon="busy" aria-hidden="true">
+    <svg class="take" viewBox="0 0 80 80">
+      <g stroke="#7597ee" stroke-width="3.5"><path d="M10 25V15q0-5 5-5h10M55 10h10q5 0 5 5v10M70 55v10q0 5-5 5H55M25 70H15q-5 0-5-5V55"/></g>
+      <path d="M27 28l4-6h18l4 6h5q5 0 5 5v20q0 5-5 5H22q-5 0-5-5V33q0-5 5-5Z" stroke="none" fill="#204ed4"/>
+      <circle cx="40" cy="42" r="10" stroke="white" stroke-width="3.6"/><circle cx="55" cy="34" r="2.6" fill="#71fbd3" stroke="none"/>
+    </svg>
+    <svg class="done" viewBox="0 0 80 80" stroke="#078773" stroke-width="5"><circle cx="40" cy="40" r="28"/><path d="m26 41 10 10 19-22"/></svg>
+    <svg class="idle" viewBox="0 0 80 80" stroke="#7087a7" stroke-width="4"><rect x="10" y="14" width="60" height="40" rx="6"/><path d="M40 54v12m-12 0h24m-20-39v14m16-14v14"/></svg>
+    <svg class="busy" viewBox="0 0 80 80" stroke-width="5"><circle cx="40" cy="40" r="28" stroke="#d6e3ff"/><path d="M40 12a28 28 0 0 1 28 28" stroke="#204ed4"/></svg>
+  </div>
+  <div aria-live="polite" aria-atomic="true"><h1 id="title">正在连接电脑</h1><p id="desc">请让手机和电脑连接同一 Wi-Fi。</p></div>
+  <noscript>请在浏览器中启用 JavaScript，再重新打开此页。</noscript>
+  <div id="actions" hidden>
+    <label id="editSwitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l5 5m-15 5 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM3 21l6-1m-5-5 5 5M15 20h6"/></svg><span><b>标注和提问</b><small id="switchHint">关闭时，拍好确认即发送</small></span><input id="annotate" type="checkbox" role="switch" aria-label="标注和提问" autocomplete="off"></label>
+    <button id="camera" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4"/></svg><span id="cameraLabel">拍照发送</span></button>
+    <button id="album" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.4"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>从相册选一张</button>
+    <input id="shot" type="file" accept="image/*" capture="environment" hidden>
+    <input id="pick" type="file" accept="image/*" hidden>
+  </div>
+  <button id="reconnect" type="button" hidden>重新连接</button>
+  <div id="notice" hidden><div id="result" role="status"></div><button type="button" id="retry" hidden>重新发送这张照片</button></div>
+  <div class="row" id="stats" hidden>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8.5 16q3.5-3 7 0"/><circle cx="12" cy="19" r=".8"/></svg>局域网直传</span>
+    <span id="count"></span>
+  </div>
+</section>
+<section id="editor" hidden>
+  <div class="editHeader">
+    <div><h2>标注和提问</h2><p id="editState" role="status">原图已暂存，等待你确认。</p></div>
+    <button type="button" id="cancel">取消</button>
+  </div>
+  <div id="stage"><div id="paper">
+    <img id="photoPreview" alt="待标注的照片" draggable="false">
+    <canvas id="drawing" aria-label="在照片上拖动以标出重点"></canvas>
+  </div></div>
+  <div class="toolBar" role="group" aria-label="标注工具">
+    <button type="button" data-tool="ellipse" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="8"/></svg>圈选</button>
+    <button type="button" data-tool="arrow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12"/></svg>箭头</button>
+    <button type="button" data-tool="rect" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>方框</button>
+    <button type="button" data-tool="pen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c2-4 8-15 12-13 5 3-13 18-5 16 3-1 10-14 9-8-1 6 0 10 4 3"/></svg>画笔</button>
+  </div>
+  <div class="colors">
+    <div class="swatches" role="group" aria-label="画笔颜色">
+      <button type="button" data-color="#FF394B" aria-label="红色" aria-pressed="true"></button>
+      <button type="button" data-color="#FFD128" aria-label="黄色" aria-pressed="false"></button>
+      <button type="button" data-color="#00E0A3" aria-label="绿色" aria-pressed="false"></button>
+      <button type="button" data-color="#287CFF" aria-label="蓝色" aria-pressed="false"></button>
+      <button type="button" data-color="#FFFFFF" aria-label="白色" aria-pressed="false"></button>
+    </div>
+    <div class="history">
+      <button type="button" class="subtle" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12q6 0 6 6v3"/></svg>撤销</button>
+      <button type="button" class="subtle" id="clear" disabled>清空</button>
+    </div>
+  </div>
+  <label class="inputLabel" for="note">给 AI 的说明（选填）<span id="noteCount">0 / 2000</span></label>
+  <textarea id="note" rows="2" maxlength="2000" autocorrect="off" autocomplete="off" placeholder="例如，红圈里的元件是什么？"></textarea>
+  <div id="editAlert" role="alert" hidden></div>
+  <div class="editBottom">
+    <button id="plain" type="button">仅发原图</button>
+    <button id="finish" type="button" disabled>发送标注和说明</button>
+  </div>
+  <p class="editHelp">拖动即可标注。原图单独保存，确认后 AI 才能读取。</p>
+</section>
+<div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-2 2-2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2Z"/><path d="M9 10h6m-3-3v6m-1 6h2"/></svg><div><p id="bookmark">这是临时 IP 入口。要跨网络复用桌面图标，请先切换到固定入口，再添加到主屏幕。</p><a id="fixedLink" rel="noreferrer" hidden>打开固定入口 →</a></div></div>
+<details><summary>连接与隐私</summary>
+  <p>请保持电脑接收端在线，手机和电脑连接同一可信 Wi-Fi。若网络禁用了 .local，可临时使用电脑上的 IP 入口。</p>
+  <p>这里只发送你确认拍摄或选中的照片。局域网连接使用 HTTP，请在可信网络使用，并妥善保管链接和二维码。</p>
+  <p>Codex 正在等图时，照片提交给当前对话。主动发送会存入电脑上的 AI 收件箱，等你在对话中要求读取。</p>
+  <p>开启标注后，原图会先暂存到电脑。圈画和文字独立保存，不能遮挡或抹去原图中的隐私信息。</p>
+</details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+if (location.hostname.toLowerCase().endsWith('.local')) {
+  $('bookmark').innerHTML='<strong>已打开固定入口。</strong>在浏览器菜单里选「添加到主屏幕」。换到支持局域网互访和 .local 的 Wi-Fi 后，继续用同一个图标。';
+}
+const key = new URLSearchParams(location.search).get('k') || location.hash.slice(1);
+const maxBytes = 12 * 1024 * 1024;
+let state = null, stopped = false, busy = false, polling = null, again = 0;
+let pending = null, success = false;
+let draft = null;
+function setText(id, s) { if ($(id).textContent !== s) $(id).textContent = s; }
+function badge(label, cls) {
+  setText('status', label);
+  $('status').className = 'pill ' + cls;
+}
+function scene(icon, title, desc, actions = false, reconnect = false) {
+  $('hero').dataset.icon = icon;
+  setText('title',title); setText('desc',desc);
+  $('actions').hidden = !actions;
+  $('reconnect').hidden = !reconnect;
+  $('stats').hidden = !state;
+}
+function report(text = '', failed = false, retry = null) {
+  pending = retry;
+  success = !!text && !failed;
+  $('notice').hidden = !text;
+  $('notice').className = failed ? 'warn' : '';
+  $('retry').hidden = !retry || !state || state.ticket !== retry.ticket;
+  setText('result',text);
+}
+function expired() {
+  stopped = true; state = null; report();
+  badge('未连接','offline');
+  scene('idle','请重新扫码','在电脑上打开「拍给电脑」，用手机扫描窗口中的二维码。');
+}
+function offline() {
+  state = null;
+  $('retry').hidden = true;
+  if (success) {
+    badge('已送达','online');
+    scene('done','照片已送达','本次传输已完成，电脑接收端现在未连接。');
+    return;
+  }
+  badge('连接中断','offline');
+  scene('idle','正在重新连接','请确认电脑端仍在运行，手机与电脑连着同一 Wi-Fi。',false,true);
+}
+function render(s) {
+  state = s;
+  if (!location.hostname.endsWith('.local') && /^paigei-[0-9a-f]{10}\.local$/.test(s.fixedHost)) {
+    const target = new URL(location.href);
+    target.hostname = s.fixedHost;
+    $('fixedLink').href = target.href;
+    $('fixedLink').hidden = false;
+  }
+  if (pending && s.ticket !== pending.ticket) {
+    report('接收状态已经改变，请在电脑上确认上一张是否送达。', true);
+  } else if (s.waiting && s.ready && success) {
+    report();
+  }
+  $('retry').hidden = !pending || pending.ticket !== s.ticket || !s.ready;
+  badge('已连接','online');
+  setText('count','电脑已收 ' + s.count + ' 张');
+  if (s.ready && s.ticket) {
+    if (s.waiting) scene('take','Codex 正在等图','这张照片会交给正在等图的对话。需要指明位置时，先开启标注。',true);
+    else scene('take','电脑已准备好','随时发送到电脑的 AI 收件箱，再到对话里请 AI 读取。',true);
+  } else if (success) {
+    scene('done','照片已送达','本次接收已完成。保留此页面，电脑再次等图时会自动更新。');
+  } else {
+    scene('idle','等待电脑开启接收','请在电脑上开启接收，或让 Codex 开始等图。此页面会自动更新。');
+  }
+}
+function cancelPoll() {
+  clearTimeout(again);
+  if (polling) polling.abort();
+  polling = null;
+}
+async function poll() {
+  if (busy || draft || stopped || document.hidden || polling) return;
+  clearTimeout(again);
+  const ctrl = new AbortController();
+  polling = ctrl;
+  const timeout = setTimeout(() => ctrl.abort(), 5500);
+  try {
+    const response = await fetch('/state',{headers:{'X-Session':key},cache:'no-store',signal:ctrl.signal});
+    if (ctrl !== polling) return;
+    if (response.status === 401 || response.status === 403) return expired();
+    if (!response.ok) throw new Error();
+    const info = await response.json();
+    if (typeof info.ready !== 'boolean' || typeof info.ticket !== 'string') throw new Error();
+    if (ctrl === polling) render(info);
+  } catch {
+    if (ctrl === polling) offline();
+  } finally {
+    clearTimeout(timeout);
+    if (ctrl === polling) {
+      polling = null;
+      if (!busy && !draft && !stopped && !document.hidden) again = setTimeout(poll,2400);
+    }
+  }
+}
+
+async function decode(file) {
+  if ('createImageBitmap' in window) {
+    try { return await createImageBitmap(file,{imageOrientation:'from-image'}); } catch {}
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((resolve,reject) => {
+      img.onload = resolve; img.onerror = reject; img.src = url;
+    });
+    return img;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function prepare(file) {
+  const img = await decode(file);
+  const canvas = document.createElement('canvas');
+  try {
+    const width = img.naturalWidth || img.width, height = img.naturalHeight || img.height;
+    if (!width || !height) throw new Error();
+    for (const [edge,quality] of [[3200,.91],[2600,.84],[2000,.8]]) {
+      const scale = Math.min(1,edge / Math.max(width,height));
+      canvas.width = Math.max(1, Math.round(width*scale));
+      canvas.height = Math.max(1, Math.round(height*scale));
+      const ctx = canvas.getContext('2d',{alpha:false});
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',quality));
+      if (blob && blob.type === 'image/jpeg' && blob.size && blob.size <= maxBytes) return {blob,width:canvas.width,height:canvas.height};
+    }
+    throw new Error();
+  } finally {
+    canvas.width = canvas.height = 1;
+    if (img.close) img.close();
+  }
+}
+function delivered(data, labelled = false) {
+  const stamp = typeof data.id === 'string' && data.id ? ' · ' + data.id.slice(0,8) : '';
+  const type = labelled ? '照片和标注' : '照片';
+  const destination = data.waiting ? '请回电脑查看当前对话。' : '已放入 AI 收件箱。在对话里说“读取刚发的照片”即可。';
+  report(type+'已送达'+stamp+'。'+destination);
+  scene('done','已送达','正在更新接收状态。');
+}
+function newId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+}
+async function submit(route,ticket,body,sendId = null) {
+  const ctrl = new AbortController();
+  const limit = setTimeout(()=>ctrl.abort(),35000);
+  try {
+    const file = body instanceof Blob;
+    const headers = {'X-Session':key,'X-Ticket':ticket,'Content-Type':file?'image/jpeg':'application/json'};
+    if (sendId) headers['X-Send-Id'] = sendId;
+    const response = await fetch(route,{
+      method:'POST',headers,cache:'no-store',body:file?body:JSON.stringify(body),signal:ctrl.signal
+    });
+    const data = await response.json().catch(()=>({}));
+    if (response.ok && data.ok) return data;
+    throw Object.assign(new Error('upload'),{status:response.status,detail:data.message});
+  } finally { clearTimeout(limit); }
+}
+async function send(task,file) {
+  if (busy || stopped || draft || !task.ticket) return;
+  if (state && state.ticket !== task.ticket) {
+    report('电脑的接收任务已变化。照片没有发送，请为当前任务重新拍摄或选择。',true);
+    poll(); return;
+  }
+  busy = true; cancelPoll(); report();
+  try {
+    if (!task.image) {
+      scene('busy','正在处理照片','正在手机上调整尺寸和方向。');
+      task.image = await prepare(file);
+    }
+    if (task.annotate) {
+      scene('busy','正在暂存原图','稍后可以圈画或写说明，确认发送后 AI 才能读取。');
+      const data = await submit('/draft',task.ticket,task.image.blob);
+      if (!data.draftId) throw new Error('no draft');
+      openEditor(task,data.draftId,data.expiresIn);
+    } else {
+      scene('busy','正在发送','请保持此页面打开，等待电脑确认收到。');
+      delivered(await submit('/photo',task.ticket,task.image.blob,task.id));
+    }
+  } catch (err) {
+    if ([401,403].includes(err.status)) return expired();
+    if (err.status === 409 || err.status === 410) {
+      report('这次接收已结束。请检查电脑是否已收到照片，必要时重新拍摄。',true);
+    } else if (!task.image) {
+      report('手机无法处理这张图片。请换用 JPEG 或 PNG 格式，或重新拍摄。',true);
+    } else {
+      const retryable = !err.status || [408,429].includes(err.status) || err.status >= 500;
+      report(err.detail || '尚未收到电脑确认，请查看电脑后重试。',true,retryable ? task : null);
+    }
+  } finally {
+    busy = false;
+    if (draft) editControls();
+    else if (!stopped) {
+      if (!success) scene('idle','正在检查接收状态','请稍候。');
+      poll();
+    }
+  }
+}
+const drawing = $('drawing');
+const ctx = drawing.getContext('2d');
+let tool = 'ellipse', ink = '#FF394B', marks = [], active = null, editTimer = 0;
+function syncSwitch() {
+  const on = $('annotate').checked;
+  $('editSwitch').classList.toggle('on',on);
+  setText('switchHint',on ? '开启后，先暂存原图再标注' : '关闭时，拍好确认即发送');
+  setText('cameraLabel',on ? '拍照后标注' : '拍照发送');
+}
+function editMessage(s = '') {
+  setText('editAlert',s);
+  $('editAlert').hidden = !s;
+}
+function hasEdits() {
+  return marks.length > 0 || !!$('note').value.trim();
+}
+function editControls() {
+  const locked = busy || !!active;
+  $('undo').disabled = $('clear').disabled = locked || !marks.length;
+  $('note').disabled = busy;
+  $('cancel').disabled = $('plain').disabled = locked;
+  $('finish').disabled = locked || !hasEdits();
+  for (const b of document.querySelectorAll('[data-tool],[data-color]')) b.disabled = locked;
+  setText('noteCount',$('note').value.length+' / 2000');
+}
+function openEditor(task,id,expiresIn) {
+  const {blob,width,height} = task.image;
+  const preview = URL.createObjectURL(blob);
+  const secondsLeft = Number.isFinite(expiresIn) ? Math.min(480,Math.max(0,expiresIn)) : 480;
+  draft = {id,ticket:task.ticket,preview,until:Date.now()+secondsLeft*1000};
+  marks=[]; active=null;
+  $('note').value = '';
+  editMessage();
+  $('photoPreview').src = preview;
+  $('paper').style.setProperty('--ratio',String(width/height));
+  const scale = Math.min(1,1800/Math.max(width,height));
+  drawing.width = Math.max(1,Math.round(width*scale));
+  drawing.height = Math.max(1,Math.round(height*scale));
+  document.body.classList.add('editing');
+  $('home').hidden = true;
+  $('editor').hidden = false;
+  window.scrollTo(0,0);
+  const tick = () => {
+    if (!draft || busy && $('finish').disabled) return;
+    const seconds = Math.ceil((draft.until - Date.now())/1000);
+    setText('editState',seconds>0 ? '原图已暂存 · 请在 '+Math.floor(seconds/60)+'分'+String(seconds%60).padStart(2,'0')+'秒 内发送' : '暂存可能已过期，请重新拍摄。');
+  };
+  setText('editState','原图已暂存，等待你确认。');
+  queueMicrotask(tick);
+  editTimer=setInterval(tick,1000);
+}
+function closeEditor() {
+  if (!draft) return;
+  clearInterval(editTimer);
+  URL.revokeObjectURL(draft.preview);
+  $('photoPreview').removeAttribute('src');
+  $('note').value = '';
+  drawing.width = drawing.height = 1;
+  draft = null; marks=[]; active=null;
+  document.body.classList.remove('editing');
+  $('editor').hidden = true;
+  $('home').hidden = false;
+  scene('idle','正在检查接收状态','请稍候。');
+  window.scrollTo(0,0);
+}
+function paintMark(mark) {
+  const w=drawing.width,h=drawing.height;
+  const xy=pt=>[pt[0]*w,pt[1]*h];
+  const line=Math.max(1,mark.width*Math.min(w,h));
+  const [x,y] = xy(mark.points[0]);
+  const [u,v] = xy(mark.points[mark.points.length-1]);
+  ctx.beginPath();
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.strokeStyle = mark.color;
+  ctx.lineWidth = line;
+  if (mark.kind==='pen') {
+    ctx.moveTo(x,y);
+    if (mark.points.length===1) ctx.lineTo(x+.001,y);
+    for (let i=1;i<mark.points.length;i++)ctx.lineTo(...xy(mark.points[i]));
+  } else if (mark.kind==='rect') {
+    ctx.rect(x,y,u-x,v-y);
+  } else if (mark.kind==='ellipse') {
+    ctx.ellipse((x+u)/2,(y+v)/2,Math.abs(u-x)/2,Math.abs(v-y)/2,0,0,Math.PI*2);
+  } else if (mark.kind==='arrow') {
+    const a=Math.atan2(v-y,u-x);
+    const d=Math.min(Math.hypot(u-x,v-y)/2,Math.max(4*line,.027*Math.min(w,h)));
+    ctx.moveTo(x,y); ctx.lineTo(u,v);
+    for (const angle of [a+Math.PI/6,a-Math.PI/6]) {
+      ctx.moveTo(u,v);ctx.lineTo(u-d*Math.cos(angle),v-d*Math.sin(angle));
+    }
+  }
+  ctx.stroke();
+}
+function paint(){
+  ctx.clearRect(0,0,drawing.width,drawing.height);
+  for(const mark of marks) paintMark(mark);
+  if(active)paintMark(active.mark);
+}
+function coord(e) {
+  const box=drawing.getBoundingClientRect();
+  const clamp=n=>Math.max(0,Math.min(1,Math.round(n*100000)/100000));
+  return [clamp((e.clientX-box.left)/box.width),clamp((e.clientY-box.top)/box.height)];
+}
+function trace(e) {
+  if (!active || e.pointerId !== active.id) return;
+  const p=coord(e);
+  const mark=active.mark, pts=mark.points;
+  if (mark.kind!=='pen') pts[1]=p;
+  else {
+    const prev=pts[pts.length-1];
+    if(Math.hypot((prev[0]-p[0])*drawing.width,(prev[1]-p[1])*drawing.height)<2) return;
+    if(pts.length>=active.limit) {
+      editMessage('这条线已达到长度上限，请抬手后再画。');
+      return;
+    }
+    pts.push(p);
+  }
+  paint();
+}
+drawing.addEventListener('pointerdown',e=>{
+  if(!draft||busy||active||!e.isPrimary||e.button!==0)return;
+  const left=8000-marks.reduce((n,m)=>n+m.points.length,0);
+  if(marks.length>=80 || left<2) return editMessage('已到标注上限，请撤销部分标注后再画。');
+  e.preventDefault();
+  editMessage();
+  const start=coord(e);
+  drawing.setPointerCapture(e.pointerId);
+  const points=tool==='pen'?[start]:[start,start];
+  const width=Math.min(.035,Math.max(.006,2.9/Math.min(drawing.clientWidth,drawing.clientHeight)));
+  active={id:e.pointerId,limit:Math.min(left,1500),mark:{kind:tool,color:ink,width:+width.toFixed(5),points}};
+  editControls();
+  paint();
+});
+drawing.addEventListener('pointermove',trace);
+drawing.addEventListener('pointerup',e=>{
+  if(!active || e.pointerId!==active.id)return;
+  trace(e);
+  const m=active.mark; active=null;
+  if(m.kind==='pen' || m.points[0].some((value,i)=>Math.abs(value-m.points[1][i])>.002))marks.push(m);
+  else editMessage('在照片上按住并拖动，即可画出标注。');
+  editControls();
+  paint();
+});
+function cancelTrace(e) {
+  if(!active || e.pointerId!==active.id)return;
+  active=null; editControls(); paint();
+}
+drawing.addEventListener('pointercancel',cancelTrace);
+drawing.addEventListener('lostpointercapture',cancelTrace);
+for (const attr of ['tool','color']) {
+  const buttons=document.querySelectorAll('[data-'+attr+']');
+  for (const b of buttons) {
+    if (attr==='color') b.style.setProperty('--swatch',b.dataset.color);
+    b.onclick = () => {
+      if(attr==='tool') tool=b.dataset.tool;
+      else ink=b.dataset.color;
+      for(const other of buttons)other.setAttribute('aria-pressed',String(b===other));
+    };
+  }
+}
+$('undo').onclick=()=>{ marks.pop(); paint(); editMessage(); editControls(); };
+$('clear').onclick=()=>{
+  if(marks.length>1&&!confirm('清空全部圈画？文字会保留。'))return;
+  marks=[]; paint(); editMessage(); editControls();
+};
+$('note').oninput=editControls;
+async function finalize(mode) {
+  if(busy || active || !draft)return;
+  const cancel=mode==='cancel', plain=mode==='plain';
+  if(cancel && hasEdits() && !confirm('取消这次发送？照片和标注不会交给 AI。'))return;
+  if(plain && hasEdits() && !confirm('丢弃所有圈画和说明，仅发送原图？'))return;
+  if(mode==='finish' && !hasEdits())return;
+  busy=true;editControls();editMessage();
+  setText('editState',cancel?'正在取消…':'正在提交，请稍候…');
+  const body=cancel?{draftId:draft.id}:{draftId:draft.id,note:plain?'':$('note').value.trim(),marks:plain?[]:marks};
+  try {
+    const data=await submit(cancel?'/cancel':'/finish',draft.ticket,body);
+    closeEditor();
+    if(cancel)report('已取消，本次照片未提交给 AI。',true);
+    else delivered(data,!plain);
+  } catch(err){
+    if([401,403].includes(err.status)){closeEditor();expired();}
+    else if([409,410,404].includes(err.status)){
+      closeEditor();
+      report('这次暂存已结束，或照片已经送达。请在电脑确认，必要时重新拍摄。',true);
+    }else{
+      editMessage(err.detail || '电脑未确认，请检查网络后重试。当前标注仍保留。');
+    }
+  }finally{
+    busy=false;
+    if(draft)editControls();else if(!stopped)poll();
+  }
+}
+$('cancel').onclick=()=>finalize('cancel');
+$('plain').onclick=()=>finalize('plain');
+$('finish').onclick=()=>finalize('finish');
+$('annotate').onchange=syncSwitch;
+syncSwitch();
+for (const [button,id] of [['camera','shot'],['album','pick']]) {
+  const input = $(id);
+  let task;
+  $(button).onclick = () => {
+    if (!state || !state.ready || !state.ticket || busy || draft) return;
+    task = {ticket:state.ticket,annotate:$('annotate').checked,id:newId()};
+    input.value = '';
+    input.click();
+  };
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = '';
+    if (file && task) send(task,file);
+    task = null;
+  };
+}
+$('retry').onclick = () => {
+  if (pending && state && state.ready && state.ticket === pending.ticket) send(pending,null);
+};
+$('reconnect').onclick = poll;
+document.addEventListener('visibilitychange', () => document.hidden ? cancelPoll() : poll());
+window.addEventListener('online',poll);
+window.addEventListener('pageshow',poll);
+window.addEventListener('pagehide',cancelPoll);
+window.addEventListener('beforeunload',e=>{
+  if (draft){ e.preventDefault(); e.returnValue=''; }
+});
+if (!key || !/^[A-Za-z0-9_-]+$/.test(key)) expired();
+else poll();
+</script>
+</body>
+</html>

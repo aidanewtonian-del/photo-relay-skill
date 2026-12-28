@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PhotoRelay</RootNamespace>
+    <AssemblyName>PhotoRelay</AssemblyName>
+    <Product>拍给电脑</Product>
+    <Description>拍给电脑 · 手机照片接收端</Description>
+    <Version>2.0.0</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationDefaultFont>Microsoft YaHei UI, 9pt</ApplicationDefaultFont>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="lib/aspnet/*.dll"><Private>true</Private></Reference>
+    <Reference Include="QRCoder"><HintPath>lib/QRCoder.dll</HintPath></Reference>
+    <EmbeddedResource Include="mobile.html;icon.png;QRCoder-LICENSE.txt;ASP.NET-LICENSE.txt;THIRD-PARTY-NOTICES.TXT" />
+  </ItemGroup>
+</Project>
