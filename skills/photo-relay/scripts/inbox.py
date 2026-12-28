@@ -69,8 +69,15 @@ def validate_layer(layer, entry):
     require(bool(marks) == (entry["marked"] is not None))
     require(marks or entry["note"].strip())
     total = 0
-    for mark in marks:
+    labels = []
+    regions = []
+    for index, mark in enumerate(marks, start=1):
         require(mark["kind"] in ("pen", "ellipse", "rect", "arrow"))
+        label = mark.get("label", "")
+        require(type(label) is str and len(label.encode("utf-16-le")) <= 160)
+        require(not re.search(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]", label))
+        if label.strip():
+            labels.append(dict(number=index, kind=mark["kind"], label=label))
         require(re.fullmatch(r"#[a-fA-F0-9]{6}", mark["color"]))
         require(number(mark["width"], .001, .04))
         points = mark["points"]
@@ -80,6 +87,11 @@ def validate_layer(layer, entry):
         for point in points:
             require(type(point) is list and len(point) == 2)
             require(all(number(value, 0, 1) for value in point))
+        xs, ys = zip(*points)
+        regions.append(dict(number=index, kind=mark["kind"], color=mark["color"],
+                            bounds=[min(xs), min(ys), max(xs), max(ys)],
+                            tip=points[-1] if mark["kind"] == "arrow" else None))
+    return labels, regions
 
 
 def load(root, box, key):
@@ -99,6 +111,7 @@ def load(root, box, key):
     photo = root / name
     require(check(photo).st_size > 0)
     preview = layer = None
+    labels, regions = [], []
     if entry["layer"] is None:
         require(entry["marked"] is None and not note)
     else:
@@ -111,10 +124,10 @@ def load(root, box, key):
             require(entry["marked"] == "标注/" + name)
             preview = folder / name
             require(check(preview).st_size > 0)
-        validate_layer(document(layer, 2 * 1024 * 1024), entry)
+        labels, regions = validate_layer(document(layer, 2 * 1024 * 1024), entry)
     return dict(status="received", id=key, createdAt=created, origin="push", path=str(photo),
                 markedPath=str(preview) if preview else None, layerPath=str(layer) if layer else None,
-                note=note)
+                note=note, labels=labels, regions=regions)
 
 
 def inbox(root, command, prefix):

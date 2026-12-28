@@ -82,6 +82,9 @@ body.editing .mark{width:32px;height:32px;border-radius:10px}
 #paper{position:relative;width:100%;width:min(100%,calc(45vh * var(--ratio,1)));line-height:0}
 #photoPreview{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
 #drawing{cursor:crosshair;touch-action:none;position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-tap-highlight-color:transparent}
+#badges{pointer-events:none;position:absolute;inset:0;overflow:hidden;user-select:none}
+#badges span{display:grid;place-items:center;position:absolute;color:white;background:#0e2039;border:2px solid var(--inkColor);border-radius:50%;font-size:13px;font-weight:730;line-height:1;width:24px;height:24px;box-shadow:0 0 0 1px #0004,0 1px 3px #0006}
+#badges .selected{background:#174ddc;z-index:1;box-shadow:0 0 0 2px white,0 1px 5px 2px #0006}
 .toolBar{margin:9px 0 4px;gap:3px}
 #editor .toolBar button{color:#485c79;background:transparent;font-weight:520;flex:1;white-space:nowrap;padding:6px 4px}
 #editor .toolBar button[aria-pressed=true]{background:#eaf1ff;color:#163fb9;font-weight:700}
@@ -91,6 +94,20 @@ body.editing .mark{width:32px;height:32px;border-radius:10px}
 .swatches button::before{content:"";background:var(--swatch);border:2px solid #fff;outline:1px solid #d9e0eb;border-radius:50%;width:22px;height:22px}
 .swatches button[aria-pressed=true]::before{outline:2px solid var(--ink)}
 .history{display:flex}
+#markEditor{background:#f3f7fe;border-radius:13px;padding:5px 8px 8px;margin:0 0 10px}
+.markRow,.nameRow,#markList{display:flex;align-items:center;gap:6px}
+.markRow{padding-left:3px}
+#markCount{font-size:12px;white-space:nowrap;font-weight:650;color:#395176}
+#markList{overflow-y:auto;flex:1;flex-wrap:wrap;max-height:88px;padding:3px 2px 7px;min-width:0;scrollbar-width:thin}
+#editor #markList button{background:#fff;border:1px solid #d3dfef;color:#364d6b;min-height:36px;min-width:38px;padding:4px 7px;flex:none;max-width:48%}
+#editor #markList button[aria-pressed=true]{background:#e7efff;border-color:var(--blue);color:#143fbc}
+#markList b{font-size:13px;min-width:18px;border-bottom:3px solid var(--inkColor);line-height:18px}
+#markList span{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.markInput{flex:1;min-width:0;position:relative}
+#markLabel{display:block;background:white;min-height:42px;font:inherit;font-size:16px;color:var(--ink);padding:7px 41px 7px 10px;width:100%;border:1px solid #bdcde3;border-radius:10px}
+#markLabel::placeholder{font-size:14px;color:#61758e}
+#editor #clearLabel{position:absolute;right:1px;top:0;width:40px;color:var(--muted);background:transparent}
+#editor #deleteMark{color:#ab2e38;white-space:nowrap;padding:6px 5px;background:transparent}
 .inputLabel{margin:4px 2px 6px;color:#304866;font-size:14px;font-weight:650}
 .inputLabel span{font-size:12px;font-weight:400;color:var(--muted)}
 #note{display:block;width:100%;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);padding:10px 12px;border-radius:12px;border:1px solid #cbd7e8;resize:vertical;background:#f9fbfe;min-height:68px;max-height:230px}
@@ -147,7 +164,8 @@ body.editing .mark{width:32px;height:32px;border-radius:10px}
   </div>
   <div id="stage"><div id="paper">
     <img id="photoPreview" alt="待标注的照片" draggable="false">
-    <canvas id="drawing" aria-label="在照片上拖动以标出重点"></canvas>
+    <canvas id="drawing" aria-label="在照片上拖动以标出重点，点编号切换标注"></canvas>
+    <div id="badges" aria-hidden="true"></div>
   </div></div>
   <div class="toolBar" role="group" aria-label="标注工具">
     <button type="button" data-tool="ellipse" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="8"/></svg>圈选</button>
@@ -168,20 +186,33 @@ body.editing .mark{width:32px;height:32px;border-radius:10px}
       <button type="button" class="subtle" id="clear" disabled>清空</button>
     </div>
   </div>
-  <label class="inputLabel" for="note">给 AI 的说明（选填）<span id="noteCount">0 / 2000</span></label>
-  <textarea id="note" rows="2" maxlength="2000" autocorrect="off" autocomplete="off" placeholder="例如，红圈里的元件是什么？"></textarea>
+  <div id="markEditor" hidden>
+    <div class="markRow">
+      <span id="markCount" aria-live="polite"></span>
+      <div id="markList" role="group" aria-label="点编号切换要编辑的标注"></div>
+    </div>
+    <div class="nameRow">
+      <div class="markInput">
+        <input type="text" id="markLabel" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="标注名称或说明">
+        <button type="button" id="clearLabel" aria-label="清除这条说明" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></button>
+      </div>
+      <button type="button" id="deleteMark">删除此项</button>
+    </div>
+  </div>
+  <label class="inputLabel" for="note">整图说明或提问（选填）<span id="noteCount">0 / 2000</span></label>
+  <textarea id="note" rows="2" maxlength="2000" autocorrect="off" autocomplete="off" placeholder="例如，帮我比较 1 号和 2 号标注"></textarea>
   <div id="editAlert" role="alert" hidden></div>
   <div class="editBottom">
     <button id="plain" type="button">仅发原图</button>
     <button id="finish" type="button" disabled>发送标注和说明</button>
   </div>
-  <p class="editHelp">拖动即可标注。原图单独保存，确认后 AI 才能读取。</p>
+  <p class="editHelp">拖动可连续标注，点编号填写名称。原图单独保存。</p>
 </section>
 <div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-2 2-2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2Z"/><path d="M9 10h6m-3-3v6m-1 6h2"/></svg><div><p id="bookmark">这是临时 IP 入口。要跨网络复用桌面图标，请先切换到固定入口，再添加到主屏幕。</p><a id="fixedLink" rel="noreferrer" hidden>打开固定入口 →</a></div></div>
 <details><summary>连接与隐私</summary>
   <p>请保持电脑接收端在线，手机和电脑连接同一可信 Wi-Fi。若网络禁用了 .local，可临时使用电脑上的 IP 入口。</p>
   <p>这里只发送你确认拍摄或选中的照片。局域网连接使用 HTTP，请在可信网络使用，并妥善保管链接和二维码。</p>
-  <p>Codex 正在等图时，照片提交给当前对话。主动发送会存入电脑上的 AI 收件箱，等你在对话中要求读取。</p>
+  <p>Codex 正在等图时，照片提交给当前对话。主动发送会存入电脑上的 AI 收件箱，等你在对话中要求读取。可以用标注编号指明位置，例如「看 2 号标注」。</p>
   <p>开启标注后，原图会先暂存到电脑。圈画和文字独立保存，不能遮挡或抹去原图中的隐私信息。</p>
 </details>
 </main>
@@ -322,11 +353,13 @@ async function prepare(file) {
     if (img.close) img.close();
   }
 }
-function delivered(data, labelled = false) {
-  const stamp = typeof data.id === 'string' && data.id ? ' · ' + data.id.slice(0,8) : '';
-  const type = labelled ? '照片和标注' : '照片';
+function delivered(data, total = 0, hasNote = false) {
+  const stamp = typeof data.id === 'string' && data.id ? ' · 照片编号 ' + data.id.slice(0,8) : '';
+  const type = total ? '照片和标注' : hasNote ? '照片和说明' : '照片';
+  const count = total ? ' · 共 '+total+' 处标注' : '';
   const destination = data.waiting ? '请回电脑查看当前对话。' : '已放入 AI 收件箱。在对话里说“读取刚发的照片”即可。';
-  report(type+'已送达'+stamp+'。'+destination);
+  const hint = total ? '也可以说“看 '+Math.min(2,total)+' 号标注”。' : '';
+  report(type+'已送达'+stamp+count+'。'+destination+hint);
   scene('done','已送达','正在更新接收状态。');
 }
 function newId() {
@@ -360,7 +393,7 @@ async function send(task,file) {
       task.image = await prepare(file);
     }
     if (task.annotate) {
-      scene('busy','正在暂存原图','稍后可以圈画或写说明，确认发送后 AI 才能读取。');
+      scene('busy','正在暂存原图','稍后可逐项标注，也可填写整图说明或提问。');
       const data = await submit('/draft',task.ticket,task.image.blob);
       if (!data.draftId) throw new Error('no draft');
       openEditor(task,data.draftId,data.expiresIn);
@@ -389,7 +422,7 @@ async function send(task,file) {
 }
 const drawing = $('drawing');
 const ctx = drawing.getContext('2d');
-let tool = 'ellipse', ink = '#FF394B', marks = [], active = null, editTimer = 0;
+let tool = 'ellipse', ink = '#FF394B', marks = [], selected = -1, active = null, editTimer = 0;
 function syncSwitch() {
   const on = $('annotate').checked;
   $('editSwitch').classList.toggle('on',on);
@@ -407,9 +440,10 @@ function editControls() {
   const locked = busy || !!active;
   $('undo').disabled = $('clear').disabled = locked || !marks.length;
   $('note').disabled = busy;
+  $('markLabel').disabled = $('deleteMark').disabled = $('clearLabel').disabled = locked || selected < 0;
   $('cancel').disabled = $('plain').disabled = locked;
   $('finish').disabled = locked || !hasEdits();
-  for (const b of document.querySelectorAll('[data-tool],[data-color]')) b.disabled = locked;
+  for (const b of document.querySelectorAll('[data-tool],[data-color],[data-mark]')) b.disabled = locked;
   setText('noteCount',$('note').value.length+' / 2000');
 }
 function openEditor(task,id,expiresIn) {
@@ -417,7 +451,7 @@ function openEditor(task,id,expiresIn) {
   const preview = URL.createObjectURL(blob);
   const secondsLeft = Number.isFinite(expiresIn) ? Math.min(480,Math.max(0,expiresIn)) : 480;
   draft = {id,ticket:task.ticket,preview,until:Date.now()+secondsLeft*1000};
-  marks=[]; active=null;
+  marks=[]; selected=-1; active=null;
   $('note').value = '';
   editMessage();
   $('photoPreview').src = preview;
@@ -430,7 +464,7 @@ function openEditor(task,id,expiresIn) {
   $('editor').hidden = false;
   window.scrollTo(0,0);
   const tick = () => {
-    if (!draft || busy && $('finish').disabled) return;
+    if (!draft || busy) return;
     const seconds = Math.ceil((draft.until - Date.now())/1000);
     setText('editState',seconds>0 ? '原图已暂存 · 请在 '+Math.floor(seconds/60)+'分'+String(seconds%60).padStart(2,'0')+'秒 内发送' : '暂存可能已过期，请重新拍摄。');
   };
@@ -445,7 +479,11 @@ function closeEditor() {
   $('photoPreview').removeAttribute('src');
   $('note').value = '';
   drawing.width = drawing.height = 1;
-  draft = null; marks=[]; active=null;
+  draft = null; marks=[]; active=null; selected=-1;
+  $('markEditor').hidden=true;
+  $('markLabel').value='';
+  $('markList').replaceChildren();
+  $('badges').replaceChildren();
   document.body.classList.remove('editing');
   $('editor').hidden = true;
   $('home').hidden = false;
@@ -485,6 +523,136 @@ function paint(){
   for(const mark of marks) paintMark(mark);
   if(active)paintMark(active.mark);
 }
+// Badges live above the clean image and stroke canvas. Keep text in CSS pixels
+// so the numbers stay readable when the phone rotates or the photo is resized.
+function positionBadges() {
+  const layer=$('badges');
+  layer.replaceChildren();
+  if (!draft || !marks.length) return;
+  const {width:w,height:h}=drawing.getBoundingClientRect();
+  if (!w || !h) return;
+  const tags=marks.map((mark,i)=>{
+    const tag=document.createElement('span');
+    tag.dataset.badge=i+1;
+    tag.classList.toggle('selected',i===selected);
+    tag.style.setProperty('--inkColor',mark.color);
+    tag.textContent=i+1;
+    layer.append(tag);
+    return tag;
+  });
+  const sizes=tags.map(el=>[el.offsetWidth,el.offsetHeight]);
+  const used=[];
+  tags.forEach((tag,i)=>{
+    const {kind,points}=marks[i];
+    const corner=kind==='rect'||kind==='ellipse';
+    const x=w*(corner?(points[0][0]+points[1][0])/2:points[0][0]);
+    const y=h*(corner?Math.min(points[0][1],points[1][1]):points[0][1]);
+    const [bw,bh]=sizes[i];
+    // Try nearby positions around the same anchor instead of displacing a
+    // label to an unrelated part of the photo if the scene gets crowded.
+    const spots=[[x-bw/2,y-bh-4],[x-bw-4,y-bh/2],[x+4,y-bh/2],[x-bw/2,y+4],
+      [x-bw-5,y-bh-6],[x+6,y-bh-6],[x-bw-5,y+6],[x+6,y+6]]
+      .map(([a,b])=>[Math.max(3,Math.min(w-bw-3,a)),Math.max(3,Math.min(h-bh-3,b))]);
+    const fits=([a,b])=>used.every(([l,t,r,d])=>
+      a+bw+3<=l || b+bh+3<=t || a>=r+3 || b>=d+3);
+    let point=spots.find(fits);
+    if(!point) {
+      // Near the image boundary several candidate positions can clamp to
+      // the same point. Search adjacent slots before accepting an overlap.
+      const slots=[];
+      for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++) {
+        const a=spots[0][0]+dx*(bw+4), b=spots[0][1]+dy*(bh+4);
+        if(a>=3 && b>=3 && a+bw+3<=w && b+bh+3<=h)slots.push([a,b]);
+      }
+      const distance=([a,b])=>Math.hypot(a+bw/2-x,b+bh/2-y);
+      point=slots.sort((a,b)=>distance(a)-distance(b)).find(fits);
+    }
+    const [left,top]=point||spots[0];
+    used.push([left,top,left+bw,top+bh]);
+    tag.style.left=left+'px';
+    tag.style.top=top+'px';
+  });
+}
+if ('ResizeObserver' in window) new ResizeObserver(positionBadges).observe(drawing);
+else window.addEventListener('resize',positionBadges);
+function badgeAt(e) {
+  const tags=Array.from($('badges').children).reverse();
+  for (const tag of tags) {
+    const r=tag.getBoundingClientRect();
+    if (e.clientX>=r.left-2 && e.clientX<=r.right+2 && e.clientY>=r.top-2 && e.clientY<=r.bottom+2)
+      return Number(tag.dataset.badge)-1;
+  }
+  return -1;
+}
+function revealMark() {
+  const list=$('markList'), item=list.children[selected];
+  if(!item)return;
+  const box=list.getBoundingClientRect(), chip=item.getBoundingClientRect();
+  if(chip.bottom>box.bottom-3)list.scrollTop+=chip.bottom-box.bottom+3;
+  else if(chip.top<box.top+3)list.scrollTop+=chip.top-box.top-3;
+}
+function selectMark(index) {
+  selected=Math.min(index,marks.length-1);
+  const list=$('markList'), input=$('markLabel');
+  $('markEditor').hidden=!marks.length;
+  setText('markCount','共 '+marks.length+' 处');
+  list.replaceChildren();
+  marks.forEach((mark,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.mark=i+1;
+    button.style.setProperty('--inkColor',mark.color);
+    button.setAttribute('aria-pressed',String(i===selected));
+    const number=document.createElement('b'), name=document.createElement('span');
+    number.textContent=i+1;
+    name.textContent=mark.label||'';
+    name.hidden=!mark.label;
+    button.append(number,name);
+    button.onclick=()=>selectMark(i);
+    list.append(button);
+  });
+  input.value=marks[selected]?.label||'';
+  input.placeholder=(selected+1)+' 号名称或说明（选填）';
+  $('clearLabel').hidden=!input.value;
+  revealMark();
+  positionBadges();
+  editControls();
+}
+function updateLabel() {
+  const mark=marks[selected], input=$('markLabel');
+  if(!mark)return;
+  // The maxlength limit and server protocol both count UTF-16 code units.
+  const value=input.value.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g,' ')
+    .slice(0,80).replace(/[\ud800-\udbff]$/,'');
+  if(value!==input.value)input.value=value;
+  const label=value.trim();
+  $('clearLabel').hidden=!value;
+  // Blurring the input must not scroll the chip row back under a tap
+  // on another number that the user has just scrolled into view.
+  if((mark.label||'')===label)return;
+  if(label)mark.label=label;
+  else delete mark.label;
+  const name=$('markList').children[selected].lastElementChild;
+  name.textContent=label;
+  name.hidden=!label;
+  if(document.activeElement===input)revealMark();
+}
+$('markLabel').oninput=e=>{if(!e.isComposing)updateLabel();};
+$('markLabel').oncompositionend=updateLabel;
+$('markLabel').onblur=()=>{
+  updateLabel();
+  $('markLabel').value=marks[selected]?.label||'';
+  $('clearLabel').hidden=!$('markLabel').value;
+};
+$('markLabel').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur();};
+$('clearLabel').onclick=()=>{$('markLabel').value='';updateLabel();};
+function removeMark(index) {
+  marks.splice(index,1);
+  selectMark(selected>index?selected-1:selected);
+  paint();
+  editMessage();
+}
+$('deleteMark').onclick=()=>removeMark(selected);
 function coord(e) {
   const box=drawing.getBoundingClientRect();
   const clamp=n=>Math.max(0,Math.min(1,Math.round(n*100000)/100000));
@@ -492,6 +660,7 @@ function coord(e) {
 }
 function trace(e) {
   if (!active || e.pointerId !== active.id) return;
+  if(Math.hypot(e.clientX-active.x,e.clientY-active.y)>=5)active.badge=-1;
   const p=coord(e);
   const mark=active.mark, pts=mark.points;
   if (mark.kind!=='pen') pts[1]=p;
@@ -508,15 +677,21 @@ function trace(e) {
 }
 drawing.addEventListener('pointerdown',e=>{
   if(!draft||busy||active||!e.isPrimary||e.button!==0)return;
-  const left=8000-marks.reduce((n,m)=>n+m.points.length,0);
-  if(marks.length>=80 || left<2) return editMessage('已到标注上限，请撤销部分标注后再画。');
   e.preventDefault();
+  const badge=badgeAt(e);
+  const left=8000-marks.reduce((n,m)=>n+m.points.length,0);
+  if(marks.length>=80 || left<2) {
+    if(badge>=0)return selectMark(badge);
+    return editMessage('已到标注上限，请删除部分标注后再画。');
+  }
+  if(document.activeElement===$('markLabel')||document.activeElement===$('note'))document.activeElement.blur();
   editMessage();
   const start=coord(e);
   drawing.setPointerCapture(e.pointerId);
   const points=tool==='pen'?[start]:[start,start];
   const width=Math.min(.035,Math.max(.006,2.9/Math.min(drawing.clientWidth,drawing.clientHeight)));
-  active={id:e.pointerId,limit:Math.min(left,1500),mark:{kind:tool,color:ink,width:+width.toFixed(5),points}};
+  active={id:e.pointerId,badge,x:e.clientX,y:e.clientY,limit:Math.min(left,1500),
+    mark:{kind:tool,color:ink,width:+width.toFixed(5),points}};
   editControls();
   paint();
 });
@@ -524,10 +699,15 @@ drawing.addEventListener('pointermove',trace);
 drawing.addEventListener('pointerup',e=>{
   if(!active || e.pointerId!==active.id)return;
   trace(e);
-  const m=active.mark; active=null;
-  if(m.kind==='pen' || m.points[0].some((value,i)=>Math.abs(value-m.points[1][i])>.002))marks.push(m);
-  else editMessage('在照片上按住并拖动，即可画出标注。');
-  editControls();
+  const {mark:m,badge,x,y}=active; active=null;
+  if(badge>=0 && Math.hypot(e.clientX-x,e.clientY-y)<5)selectMark(badge);
+  else if(m.kind==='pen' || m.points[0].some((value,i)=>Math.abs(value-m.points[1][i])>.002)) {
+    marks.push(m);
+    selectMark(marks.length-1);
+  } else {
+    editMessage('在照片上按住并拖动，即可画出标注。');
+    editControls();
+  }
   paint();
 });
 function cancelTrace(e) {
@@ -547,10 +727,10 @@ for (const attr of ['tool','color']) {
     };
   }
 }
-$('undo').onclick=()=>{ marks.pop(); paint(); editMessage(); editControls(); };
+$('undo').onclick=()=>removeMark(marks.length-1);
 $('clear').onclick=()=>{
-  if(marks.length>1&&!confirm('清空全部圈画？文字会保留。'))return;
-  marks=[]; paint(); editMessage(); editControls();
+  if((marks.length>1||marks.some(m=>m.label))&&!confirm('清空全部标注和逐项说明？整图说明会保留。'))return;
+  marks=[]; selectMark(-1); paint(); editMessage();
 };
 $('note').oninput=editControls;
 async function finalize(mode) {
@@ -566,7 +746,7 @@ async function finalize(mode) {
     const data=await submit(cancel?'/cancel':'/finish',draft.ticket,body);
     closeEditor();
     if(cancel)report('已取消，本次照片未提交给 AI。',true);
-    else delivered(data,!plain);
+    else delivered(data,body.marks.length,!!body.note);
   } catch(err){
     if([401,403].includes(err.status)){closeEditor();expired();}
     else if([409,410,404].includes(err.status)){

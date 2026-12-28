@@ -1,4 +1,4 @@
 interface:
   display_name: "拍给电脑"
-  short_description: "从本机 AI 收件箱读取手机照片和标注，或为当前对话静默等图"
-  default_prompt: "用 $photo-relay 读取我刚发到电脑的照片，结合圈画和说明回答。"
+  short_description: "从本机 AI 收件箱读取手机照片和逐项标注，或为当前对话静默等图"
+  default_prompt: "用 $photo-relay 读取我刚发到电脑的照片，按编号对照原图、标注和文字。"

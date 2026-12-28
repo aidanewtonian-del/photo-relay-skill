@@ -72,7 +72,7 @@ class Portable(unittest.TestCase):
         data = self.cli("received", "--read")
         self.assertEqual(data, dict(status="received", id=ID, createdAt=entry["createdAt"],
                          origin="push", path=str(self.root / entry["original"]), markedPath=None,
-                         layerPath=None, note=""))
+                         layerPath=None, note="", labels=[], regions=[]))
         self.assertFalse(self.marker.exists())
         listed = self.cli("inbox", "--inbox")
         self.assertEqual(listed["count"], 1)
@@ -83,6 +83,28 @@ class Portable(unittest.TestCase):
         self.cli("empty", "--read")
         self.cli("acknowledged", "--ack", ID)
         self.assertEqual(data, self.cli("received", "--read", ID))
+
+    def test_numbered_labels(self):
+        item = self.commit(note="检修记录", draw=True)
+        layer = self.root / item["layer"]
+        data = json.loads(layer.read_bytes())
+        blank = data["marks"][0]
+        data["marks"] = [dict(blank, label="接口 A"), blank, dict(blank, kind="arrow", label="中文 🔧")]
+        write(layer, data)
+        result = self.cli("received", "--read")
+        self.assertEqual(result["labels"], [
+            dict(number=1, kind="rect", label="接口 A"),
+            dict(number=3, kind="arrow", label="中文 🔧"),
+        ])
+        self.assertEqual(result["note"], "检修记录")
+        self.assertEqual([r["number"] for r in result["regions"]], [1, 2, 3])
+        self.assertEqual(result["regions"][1]["bounds"], [0, 0, .25, 1])
+        self.assertEqual(result["regions"][2]["tip"], [.25, 1])
+        for invalid in ("a\nb", "x\u2028y", "\x7f", "一" * 81, "🔧" * 41, 5, [], None):
+            data["marks"][0]["label"] = invalid
+            write(layer, data)
+            self.cli("unavailable", "--read")
+        self.assertFalse(self.marker.exists())
 
     def test_layer(self):
         item = self.commit(note="请看\n红框😀")

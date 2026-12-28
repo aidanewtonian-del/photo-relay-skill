@@ -58,6 +58,7 @@ public sealed class Receiver : IDisposable
     public int Count { get { lock (gate) return count; } }
     public string? LastPath { get { lock (gate) return lastPath; } }
     public bool Waiting { get { lock (gate) return waiter != null; } }
+    public bool Editing { get { lock (gate) return drafts.Values.Any(d => d.Expires > Environment.TickCount64); } }
     public bool Manual
     {
         get { lock (gate) return manual; }
@@ -365,7 +366,7 @@ public sealed class Receiver : IDisposable
             edit = Submission.Parse(bytes, cancel);
             if (edit == null)
             {
-                await Error(ctx, 422, "标注无效，请检查文字长度、颜色和笔画。");
+                await Error(ctx, 422, "请检查标注格式。每个标签限 80 字且不能换行，整图备注限 2000 字。");
                 return;
             }
             lock (gate)

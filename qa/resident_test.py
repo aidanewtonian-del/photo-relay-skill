@@ -36,8 +36,16 @@ def main():
                 ticket = lab.state()["ticket"]
                 draft = lab.draft(ticket)
                 assert portable("--read")["status"] == "empty"
-                job = lab.finish(ticket, draft, NOTE, MARKS)
-                assert lab.cli("--read") == portable("--read", job["id"][:8])
+                marks = [dict(mark) for mark in MARKS]
+                marks[0]["label"] = "供电接口"
+                marks[2]["label"] = "待检查"
+                job = lab.finish(ticket, draft, NOTE, marks)
+                event = lab.cli("--read")
+                assert event == portable("--read", job["id"][:8])
+                assert event["labels"] == [
+                    dict(number=1, kind="ellipse", label="供电接口"),
+                    dict(number=3, kind="arrow", label="待检查"),
+                ]
                 waiter = lab.wait()
                 assert lab.cli("--wait", "2")["status"] == "busy"
                 grab = lab.http("photo", waiter, PHOTO)

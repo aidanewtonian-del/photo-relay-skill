@@ -6,7 +6,8 @@
 | --- | --- |
 | `照片_yyyyMMdd_HHmmss_fff_<id>.jpg` | 手机网页传来的未标注 JPEG，已经转正和缩放 |
 | `标注/<同名>.json` | 可选，文字和归一化笔画 |
-| `标注/<同名>.jpg` | 有笔画时附带，按标注渲染的预览 |
+| `标注/<同名>.jpg` | 有笔画时附带。2.1 起仅叠加笔画和数字编号，不渲染标注文字 |
+| `标注/<同名>.txt` | 有逐项文字或整图备注时，另存可直接阅读的 UTF-8 对照表 |
 | `收件箱/<id>.json` | 主动发送的完成记录，最后一步原子发布 |
 | `收件箱/<id>.read` | 成功读取后的空标记，不会删除照片 |
 | `收件箱/对话/<id>.json` | 仅本次等图使用的完成记录，禁止从主动收件箱读取 |
@@ -18,6 +19,12 @@
 UTF-8 JSON。`schema` 为 `photo-relay/2`，另含 `id`、`createdAt`（UTC ISO 8601）、`origin`（`push` 或 `wait`）、`original`、`marked`、`layer`、`note`。文件名均为根目录下的相对路径，以 `/` 分隔。无图层时 `marked` 和 `layer` 为 null，`note` 为空字符串。只有文字时 `marked` 为 null。应严格验证目录、同名关系及编号，不允许链接或路径跳转。
 
 标注 JSON 为 `version=1`，包含 `id`、`original`、`width`、`height`、`note`、`marks`、`coordinates=normalized-top-left`、`strokeWidth=fraction-of-shorter-side`。每笔含 `kind`（`pen`、`ellipse`、`rect`、`arrow`）、`color`（#RRGGBB）、`width`（短边的比例）和 `points`（从左上角起的 [x,y]，每轴 0 至 1）。原图像素坐标为 `x × (width − 1)`、`y × (height − 1)`。矩形和椭圆由边框的两个对角点给出，箭头由尾指向头。每条记录最多 2000 个 UTF-16 文字单元、80 笔、8000 个点，每笔最多 1500 个点。
+
+## 标注编号与逐项文字（2.1 起）
+
+编号从 1 开始，等于 `marks` 中的位置加一，随最终提交固定。每个项目有可选的 `label` 单行文字，最多 80 个 UTF-16 单元。整图 `note` 仍是独立字段。空白标签省略，原有未写标签的数据仍可用。TXT 是阅读副本，AI 以 JSON 为准。
+
+`received` 新增两个数组。`regions` 的每一项提供 `number`、`kind`、`color`、`bounds`（归一化的左、上、右、下）和 `tip`（箭头终点，其他为 null）。`labels` 只包含有文字的项，每项含 `number`、`kind`、`label`。两组数据用相同的 `number` 关联。没有标注时均为空数组。不要将图内编号用作 `--read` 的照片编号。
 
 ## 读取接口
 

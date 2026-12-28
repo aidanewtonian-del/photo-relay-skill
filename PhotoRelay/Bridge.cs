@@ -61,7 +61,7 @@ internal sealed class Bridge(MainForm form) : IDisposable
                 if (rx == null) {await Send(new { status="offline",message="请在电脑接收窗口检查 Wi-Fi 和端口。"});return;}
                 if (cmd == "--status")
                 {
-                    await Send(new {status=rx.Waiting?"waiting":rx.Manual?"ready":"paused",count=rx.Count,folder=Paths.Folder,fixedAvailable=form.FixedAvailable});
+                    await Send(new {status=rx.Waiting?"waiting":rx.Manual?"ready":"paused",count=rx.Count,folder=Paths.Folder,fixedAvailable=form.FixedAvailable,editing=rx.Editing});
                     return;
                 }
                 if (cmd == null || !cmd.StartsWith("--wait ") || !int.TryParse(cmd[7..],out int seconds) || seconds is < 1 or > 600)

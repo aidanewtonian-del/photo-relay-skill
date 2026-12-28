@@ -67,6 +67,16 @@ internal sealed class MainForm : Form
             try { Directory.CreateDirectory(Paths.Folder); Process.Start(new ProcessStartInfo(Paths.Folder){UseShellExecute=true}); }
             catch (Exception ex){Note(ex.Message);}
         },true);
+        var annotations=Btn("打开标注文件夹",340,405,165,32,()=>{
+            try
+            {
+                var dir=Directory.CreateDirectory(Path.Combine(Paths.Folder,"标注"));
+                if ((dir.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("标注文件夹不能是链接。");
+                Process.Start(new ProcessStartInfo(dir.FullName){UseShellExecute=true});
+            }
+            catch (Exception ex){Note(ex.Message);}
+        });
+        tip.SetToolTip(annotations,"查看带编号的照片、标注文字和整图备注");
         toggle=Btn("暂停接收",515,356,141,37,()=>{
             var rx=receiver;
             if (rx == null) return;
@@ -373,7 +383,7 @@ internal sealed class MainForm : Form
         Txt("电脑网络",340,99,250,27,16,Navy,true);
         using var line=new Pen(Edge);
         g.DrawLine(line,S(340),S(189),S(656),S(189));
-        string title=starting?"正在连接…":!online?"接收端未启动":waiting?"请在手机上点「拍照发送」":cfg.Manual?"可以发到 AI 收件箱了":"仅在 Codex 等图时接收";
+        string title=starting?"正在连接…":!online?"接收端未启动":waiting?"请在手机上点「拍照发送」":cfg.Manual?"可以接收照片和标注了":"仅在 Codex 等图时接收";
         Txt(title,340,202,317,37,21,waiting?Teal:Navy,true);
         string explanation=starting?"正在准备手机拍照页。":!online?error:waiting?"发送完成后，当前对话会读取原图和标注。":cfg.Manual?"发完后，在聊天里说「读取刚发的照片」。":"对话开始等图后，手机页面将自动更新。";
         Txt(explanation,340,240,319,27,14,Muted);
@@ -381,7 +391,6 @@ internal sealed class MainForm : Form
         var last=receiver?.LastPath;
         Txt($"本次已接收  {receiver?.Count??0}  张",352,281,295,22,14,Navy,true);
         Txt(last==null ? "保存位置  ·  图片 / 拍给电脑" : "最近接收  ·  "+Path.GetFileNameWithoutExtension(last).Split('_')[^1][..8],352,305,295,24,13,Muted);
-        Txt("换 Wi-Fi 无需重置配对",340,405,195,32,14,Muted);
         Txt("固定入口",25,475,84,26,14,Blue,true);
         Txt("手机与电脑连同一 Wi-Fi。扫固定码，打开后在浏览器菜单中选「添加到主屏幕」。",105,475,571,26,14,Navy);
         Txt("临时入口",25,503,84,26,14,Blue,true);

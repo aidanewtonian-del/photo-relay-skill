@@ -13,7 +13,17 @@ internal static class Inbox
     static string Receipt(string id, bool waiting) => Path.Combine(Store(waiting), id + ".json");
     static string Ack(string id) => Path.Combine(Box, id + ".read");
     sealed record Entry(string schema, string id, DateTimeOffset createdAt, string origin,
-        string original, string? marked, string? layer, string note);
+        string original, string? marked, string? layer, string note)
+    {
+        // Always derive these from the validated vector layer. Do not duplicate
+        // user text in the receipt or trust an extra field added to a manifest.
+        [System.Text.Json.Serialization.JsonIgnore]
+        public List<Caption> Labels { get; } = [];
+        [System.Text.Json.Serialization.JsonIgnore]
+        public List<MarkRegion> Regions { get; } = [];
+    }
+    sealed record Caption(int number, string kind, string label);
+    sealed record MarkRegion(int number, string kind, string color, double[] bounds, double[]? tip);
 
     static bool Id(string? id) => id is { Length: 32 } && id.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
     static void Check(string path, bool directory = false)
@@ -91,16 +101,29 @@ internal static class Inbox
         {
             using var doc = JsonDocument.Parse(File.ReadAllBytes(Full(e.layer)!));
             var layer = doc.RootElement;
+            var marks = Submission.ReadMarks(layer.GetProperty("marks"));
             if (layer.GetProperty("version").GetInt32() != 1 || layer.GetProperty("id").GetString() != id ||
                 layer.GetProperty("original").GetString() != e.original || layer.GetProperty("note").GetString() != e.note ||
-                (layer.GetProperty("marks").GetArrayLength() > 0) != (e.marked != null))
+                layer.GetProperty("coordinates").GetString() != "normalized-top-left" ||
+                (marks.Length > 0) != (e.marked != null))
                 throw new InvalidDataException();
+            int number = 0;
+            foreach (var mark in marks)
+            {
+                ++number;
+                if (mark.Label != null) e.Labels.Add(new Caption(number, mark.Kind, mark.Label));
+                // Keep the location for unlabelled shapes too. A gap in the
+                // captions must never shift a later caption onto another mark.
+                var pts = mark.Points;
+                double[] bounds = [pts.Min(p => p[0]), pts.Min(p => p[1]), pts.Max(p => p[0]), pts.Max(p => p[1])];
+                e.Regions.Add(new MarkRegion(number, mark.Kind, mark.Color, bounds, mark.Kind == "arrow" ? pts[^1] : null));
+            }
         }
         return e;
     }
 
     static object Received(Entry e) => new { status="received", e.id, e.createdAt, e.origin,
-        path=Full(e.original), markedPath=Full(e.marked), layerPath=Full(e.layer), e.note };
+        path=Full(e.original), markedPath=Full(e.marked), layerPath=Full(e.layer), e.note, labels=e.Labels, regions=e.Regions };
 
     public static object ForWait(string path)
     {
