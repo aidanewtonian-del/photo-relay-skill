@@ -227,13 +227,14 @@ public sealed class Receiver : IDisposable
         return true;
     }
 
-    private static Task Error(HttpContext ctx, int status, string message)
+    private static Task Error(HttpContext ctx, int status, string message, string messageEn)
     {
         ctx.Response.StatusCode = status;
-        return ctx.Response.WriteAsJsonAsync(new { ok = false, name = "", message, waiting = false });
+        return ctx.Response.WriteAsJsonAsync(new { ok = false, name = "", message, messageEn, waiting = false });
     }
 
-    private static Task Expired(HttpContext ctx) => Error(ctx, 409, "这次拍照请求已结束或照片已收到，请查看电脑。");
+    private static Task Expired(HttpContext ctx) => Error(ctx, 409, "这次拍照请求已结束或照片已收到，请查看电脑。",
+        "This request has ended or the photo was received. Check your PC.");
 
     private async Task Handle(HttpContext ctx)
     {
@@ -248,7 +249,8 @@ public sealed class Receiver : IDisposable
         {
             if (!LocalRequest(ctx))
             {
-                await Error(ctx, 403, "请用电脑显示的固定地址或临时 IP 地址访问。");
+                await Error(ctx, 403, "请用电脑显示的固定地址或临时 IP 地址访问。",
+                    "Use the permanent link or temporary IP address shown on the PC.");
                 return;
             }
             var path = req.Path.Value;
@@ -262,7 +264,8 @@ public sealed class Receiver : IDisposable
             }
             if (!CryptographicOperations.FixedTimeEquals(secret, Encoding.UTF8.GetBytes(req.Headers["X-Session"].ToString())))
             {
-                await Error(ctx, 403, "配对信息无效，请重新扫描电脑上的二维码。");
+                await Error(ctx, 403, "配对信息无效，请重新扫描电脑上的二维码。",
+                    "Pairing is invalid. Scan the QR code on your PC again.");
                 return;
             }
             if (HttpMethods.IsGet(req.Method) && path == "/state")
@@ -277,22 +280,26 @@ public sealed class Receiver : IDisposable
             {
                 if (!uploads.Wait(0))
                 {
-                    await Error(ctx, 429, "正在接收其他照片，请稍后重试。");
+                    await Error(ctx, 429, "正在接收其他照片，请稍后重试。",
+                        "Another upload is in progress. Please try again shortly.");
                     return;
                 }
                 try { await Receive(ctx, path); }
                 finally { uploads.Release(); }
             }
-            else await Error(ctx, 404, "找不到页面。");
+            else await Error(ctx, 404, "找不到页面。",
+                "Page not found.");
         }
         catch (Exception) when (ctx.RequestAborted.IsCancellationRequested) { }
         catch (Microsoft.AspNetCore.Http.BadHttpRequestException ex) when (!res.HasStarted)
         {
-            await Error(ctx, ex.StatusCode, "上传请求有误，请重新拍照。");
+            await Error(ctx, ex.StatusCode, "上传请求有误，请重新拍照。",
+                "Invalid upload. Please retake the photo.");
         }
         catch (Exception) when (!res.HasStarted)
         {
-            await Error(ctx, 500, "照片未能保存，请检查电脑的存储空间和照片文件夹权限。");
+            await Error(ctx, 500, "照片未能保存，请检查电脑的存储空间和照片文件夹权限。",
+                "Could not save the photo. Check disk space and photo folder permissions on the PC.");
         }
     }
 
@@ -306,7 +313,8 @@ public sealed class Receiver : IDisposable
         var sendId = req.Headers["X-Send-Id"].ToString();
         if (path == "/photo" && sendId.Length > 0 && (sendId.Length != 32 || !sendId.All(Uri.IsHexDigit)))
         {
-            await Error(ctx, 400, "发送编号有误，请重新拍摄。");
+            await Error(ctx, 400, "发送编号有误，请重新拍摄。",
+                "Invalid upload ID. Please retake the photo.");
             return;
         }
         bool image = path is "/photo" or "/draft";
@@ -322,12 +330,14 @@ public sealed class Receiver : IDisposable
         if (!(image ? string.Equals(req.ContentType, "image/jpeg", StringComparison.OrdinalIgnoreCase) : req.HasJsonContentType()) ||
             req.Headers.ContainsKey("Content-Encoding"))
         {
-            await Error(ctx, 415, image ? "请上传 JPEG 照片。" : "请使用 JSON 格式发送标注。");
+            await Error(ctx, 415, image ? "请上传 JPEG 照片。" : "请使用 JSON 格式发送标注。",
+                image ? "Choose a JPEG photo." : "Send annotations in JSON format.");
             return;
         }
         if (req.ContentLength is not long length || length < 1 || length > (image ? MaxBytes : MaxEditBytes))
         {
-            await Error(ctx, 413, image ? "照片不能为空或超过 12 MB。" : "标注数据为空或过大，请减少笔画。");
+            await Error(ctx, 413, image ? "照片不能为空或超过 12 MB。" : "标注数据为空或过大，请减少笔画。",
+                image ? "Choose a nonempty photo up to 12 MiB." : "Annotation data is empty or too large. Try fewer marks.");
             return;
         }
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ctx.RequestAborted);
@@ -336,7 +346,8 @@ public sealed class Receiver : IDisposable
         try { await req.Body.ReadExactlyAsync(bytes, deadline.Token); }
         catch (OperationCanceledException) when (!ctx.RequestAborted.IsCancellationRequested)
         {
-            await Error(ctx, 408, "传输超时，请检查无线网络。");
+            await Error(ctx, 408, "传输超时，请检查无线网络。",
+                "Upload timed out. Check Wi-Fi and try again.");
             return;
         }
         string digest = Convert.ToHexString(SHA256.HashData(bytes));
@@ -348,7 +359,8 @@ public sealed class Receiver : IDisposable
         }
         if (image && !IsPhoto(bytes))
         {
-            await Error(ctx, 422, "无法读取这张照片，图片可能已损坏或尺寸过大。");
+            await Error(ctx, 422, "无法读取这张照片，图片可能已损坏或尺寸过大。",
+                "Could not read this photo. It may be damaged or too large.");
             return;
         }
 
@@ -366,7 +378,8 @@ public sealed class Receiver : IDisposable
             edit = Submission.Parse(bytes, cancel);
             if (edit == null)
             {
-                await Error(ctx, 422, "请检查标注格式。每个标签限 80 字且不能换行，整图备注限 2000 字。");
+                await Error(ctx, 422, "请检查标注格式。每个标签限 80 字且不能换行，整图备注限 2000 字。",
+                    "Check the annotations. Use a single line of up to 80 characters per label and up to 2,000 for the note.");
                 return;
             }
             lock (gate)
@@ -445,7 +458,8 @@ public sealed class Receiver : IDisposable
             draft = drafts.Values.FirstOrDefault(d => d.Digest == digest);
             if (draft == null)
             {
-                if (drafts.Count >= 3) return Error(ctx, 429, "有多张照片正在编辑，请先完成或取消其中一张。");
+                if (drafts.Count >= 3) return Error(ctx, 429, "有多张照片正在编辑，请先完成或取消其中一张。",
+                    "Too many drafts are open. Finish or cancel one first.");
                 long now = Environment.TickCount64;
                 if (waitDeadline != null && !extended)
                 {

@@ -18,6 +18,7 @@
 *.png
 !PhotoRelay/icon.png
 !docs/editor.png
+!docs/editor-en.png
 app/
 backups/
 qa/*/

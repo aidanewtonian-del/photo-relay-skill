@@ -40,6 +40,12 @@ internal sealed class Bridge(MainForm form) : IDisposable
                 if (cmd == "--show") { await form.InvokeAsync(form.BringUp,cancel.Token); await Send(new {status="ok"}); return; }
                 if (cmd == "--resident") { await form.InvokeAsync(form.Reside,cancel.Token); await Send(new {status="ok"}); return; }
                 if (cmd == "--stop-test" && Paths.Test) { await Send(new{status="ok"}); form.OnUI(form.Close); return; }
+                if (cmd == "--toggle-language-test" && Paths.Test)
+                {
+                    await form.InvokeAsync(form.ToggleLanguage, cancel.Token);
+                    await Send(new{status="ok"});
+                    return;
+                }
                 if (cmd == "--minimize-test" && Paths.Test)
                 {
                     await form.InvokeAsync(() => {form.WindowState=FormWindowState.Minimized;},cancel.Token);
@@ -49,12 +55,29 @@ internal sealed class Bridge(MainForm form) : IDisposable
                 {
                     var snap = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     form.OnUI(() => {
-                        try { using var view = new Bitmap(form.Width,form.Height); form.DrawToBitmap(view,form.ClientRectangle with {Width=form.Width,Height=form.Height});
-                              view.Save(Path.Combine(Paths.Root,"window.png"),System.Drawing.Imaging.ImageFormat.Png); snap.SetResult(true); }
+                        try
+                        {
+                            using var view = new Bitmap(form.Width,form.Height);
+                            form.DrawToBitmap(view,new Rectangle(Point.Empty,form.Size));
+                            // Hidden QA forms do not paint their child controls in WM_PRINT.
+                            if (!form.Visible)
+                            {
+                                var offset = form.PointToScreen(Point.Empty) - (Size)form.Location;
+                                foreach (Control child in form.Controls)
+                                {
+                                    var rect = child.Bounds;
+                                    rect.Offset(offset);
+                                    child.DrawToBitmap(view, rect);
+                                }
+                            }
+                            view.Save(Path.Combine(Paths.Root,"window.png"),System.Drawing.Imaging.ImageFormat.Png);
+                            snap.SetResult(true);
+                        }
                         catch(Exception ex) { snap.SetException(ex); }
                     });
                     await snap.Task.WaitAsync(TimeSpan.FromSeconds(5));
-                    var window = await form.InvokeAsync(()=>new{status="ok",state=form.WindowState.ToString(),visible=form.Visible,pinned=form.TopMost,everShown=form.EverShown},cancel.Token);
+                    var window = await form.InvokeAsync(()=>new{status="ok",state=form.WindowState.ToString(),visible=form.Visible,pinned=form.TopMost,everShown=form.EverShown,
+                        title=form.Text,buttons=form.Controls.OfType<Button>().Select(b=>b.Text).ToArray()},cancel.Token);
                     await Send(window);return;
                 }
                 var rx = form.Current;

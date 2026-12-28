@@ -9,7 +9,7 @@
     <AssemblyName>PhotoRelay</AssemblyName>
     <Product>拍给电脑</Product>
     <Description>拍给电脑 · 手机照片接收端</Description>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationDefaultFont>Microsoft YaHei UI, 9pt</ApplicationDefaultFont>

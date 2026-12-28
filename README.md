@@ -4,6 +4,8 @@
 
 **用手机给电脑上的 AI 拍一张照。** 打开手机桌面快捷方式，拍照或选图，回到想用的聊天说「读取刚发的照片」。也可以让 AI 先等图，拍完直接接着聊。手机用浏览器就能操作，无需安装 App。
 
+**电脑和手机可以各选一种语言。** 在接收窗口或手机页面顶部，点 **English** 切到英文，点 **中文** 切回简体中文。切换立即生效，无需刷新页面或重新扫码。
+
 [下载与安装](#下载与安装) · [第一次发图](#第一次发图) · [给多个位置写标注](#给多个位置写标注) · [接入其他 AI](#接入其他-ai) · [常见问题](#常见问题)
 
 | 使用场景 | 手机上怎么做 | 照片去哪里 |
@@ -18,10 +20,10 @@
 
 **第一次使用，选 Windows 完整包。** 接收程序负责把照片存到电脑，Skill 负责告诉 AI 何时取图、怎样读标注。接收程序本身不调用模型，也不需要 API 密钥。
 
-| 下载 v2.1.0 | 适合谁 | 解压后能找到什么 |
+| 下载 v2.2.0 | 适合谁 | 解压后能找到什么 |
 | --- | --- | --- |
-| [Windows x64 完整包](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.1.0/photo-relay-windows-x64-v2.1.0.zip) | 第一次安装、升级接收端、使用 Codex | `Install.ps1`、`app\PhotoRelay.exe`、`skills\photo-relay`、`快速上手.html` |
-| [独立 Skill 包](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.1.0/photo-relay-skill-v2.1.0.zip) | 已有接收端，或想让其他 AI 读取已保存的照片 | `photo-relay` 文件夹，含规则、协议和 Python 读取脚本，不含接收程序 |
+| [Windows x64 完整包](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) | 第一次安装、升级接收端、使用 Codex | `Install.ps1`、`app\PhotoRelay.exe`、`skills\photo-relay`、`快速上手.html` |
+| [独立 Skill 包](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-skill-v2.2.0.zip) | 已有接收端，或想让其他 AI 读取已保存的照片 | `photo-relay` 文件夹，含规则、协议和 Python 读取脚本，不含接收程序 |
 
 也可以查看 [最新发布版本](https://github.com/aidanewtonian-del/photo-relay-skill/releases/latest)。GitHub 的「Code → Download ZIP」提供[需要自行编译的源码](#编译和测试)。
 
@@ -32,7 +34,7 @@
 - 手机使用支持拍照或选图的浏览器。手机和电脑连到同一个可信、允许设备互访的局域网，最简单的做法是连同一个家庭 Wi-Fi。
 
 > [!IMPORTANT]
-> v2.1.0 依赖的 .NET 9 已于 2026 年 11 月 10 日[结束官方支持](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)。请在部署前评估这一限制。手机到电脑使用明文 HTTP，仅在可信局域网内使用，不要把接收端口转发到公网。
+> v2.2.0 依赖的 .NET 9 已于 2026 年 11 月 10 日[结束官方支持](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)。请在部署前评估这一限制。手机到电脑使用明文 HTTP，仅在可信局域网内使用，不要把接收端口转发到公网。
 
 ### 2. 安装接收端和 Codex Skill
 
@@ -54,6 +56,8 @@
 </details>
 
 ### 3. 扫码一次，保存手机快捷方式
+
+首次打开时，电脑会读取 Windows 显示语言，手机会读取浏览器的首选语言。中文环境默认用简体中文，其他语言环境默认用英文。手动切换后，电脑按 Windows 用户记住选择，手机由浏览器按访问地址保存。
 
 1. 安装后在 PowerShell 中运行下方命令，打开电脑接收窗口。
 
@@ -93,11 +97,11 @@
 
 1. 在拍摄或选图**之前**打开「标注和提问」，点「拍照后标注」或「从相册选一张」。干净照片会先暂存在电脑内存里，AI 会等你提交。
 2. 选圈选、箭头、方框或画笔，在图上拖动。每次画完会自动选中新编号。点图里的数字或下方对应项，就能分别填写文字。可以跳过某个编号，也可以只写整图说明。
-3. 点「发送标注和说明」完成提交。点「仅发原图」会舍弃编辑，点「取消」会放弃这份草稿。草稿最多保留 8 分钟，编辑时请勿刷新页面。
+3. 点「发送标注和说明」完成提交。点「仅发原图」会舍弃编辑，点「取消」会放弃这份草稿。草稿最多保留 8 分钟。编辑时可直接切换语言，标注和文字都会保留，请勿刷新页面。
 
 <img src="docs/editor.png" width="292" alt="手机标注示例。1 号数据口，2 号供电口，3 号音频口。图中仅显示框、圈和编号，文字在下方逐项编辑。">
 
-图中示例可以分两次用。先告诉 AI「读取刚发的照片，只核对编号和名称」。它应能对应 **1 号数据口、2 号供电口、3 号音频口**。接下来可以问「看 2 号旁边的字样，能判断它的用途吗？」
+上图是中文界面的标注示例。先告诉 AI「读取刚发的照片，只核对编号和名称」。它应能对应 **1 号数据口、2 号供电口、3 号音频口**。接下来可以问「看 2 号旁边的字样，能判断它的用途吗？」
 
 - **照片编号**用来选照片，例如 `a1b2c3d4`。**标注号**只在这张图里有效，从 1 开始。跨聊天引用时可以说「读取照片 `a1b2c3d4`，看第 2 号标注」。
 - 编号图只叠加图形和数字。一张图最多 80 处标注，每处文字单独保存，整图说明独立选填。提交前删除某个标注，其余标注会重新编号，文字跟随对应的图形。
@@ -206,7 +210,7 @@ python3 ./scripts/inbox.py --root "$HOME/Pictures/拍给电脑" --read
 - 能描述实际画面，说明读图工具打开了图片。
 - 返回 **1 号左侧、2 号未填写、3 号右侧**，说明它按编号匹配了文字。
 - 有写入权限时，成功读取的照片应从未读列表消失，按手机回执编号仍能重读。
-- 如果支持等图，再请 AI 等一张新照片。手机显示的「Codex 正在等图」是固定文案，其他 AI 发起等待时也一样。确认等图对话能继续回答，主动收件箱没有新增条目。
+- 如果支持等图，再请 AI 等一张新照片。手机会显示「Codex 正在等图」，英文界面显示「Codex is waiting for a photo」。其他 AI 发起等待时也会显示 Codex。确认等图对话能继续回答，主动收件箱没有新增条目。
 
 ## 照片保存在哪里
 
@@ -227,6 +231,7 @@ python3 ./scripts/inbox.py --root "$HOME/Pictures/拍给电脑" --read
 
 | 遇到的情况 | 先检查什么 |
 | --- | --- |
+| 手机没有记住语言 | 固定入口和临时 IP 入口会分别保存语言。请在常用的固定入口切换，并允许浏览器保存网站数据。清除网站数据后需重新选择 |
 | 手机图标显示「无法访问此页面」 | 确认电脑接收端已启动，手机和电脑能互访。在窗口选对网卡并点「刷新网络」。VPN、访客 Wi-Fi、设备隔离或防火墙都可能影响连接 |
 | 换了 Wi-Fi 还要重新扫码吗 | 两台设备在新网络上能直连，且支持 `.local` 名称解析时，原固定图标可以继续用。如果固定入口打不开，可以扫码试「临时 IP 入口」，保留原图标。接收端使用 TCP 41783，名称解析使用 UDP 5353 |
 | 手机已拍，AI 说没收到 | 标注模式要点「发送标注和说明」。核对手机回执的发送目标。等图期间发出的照片只交给当次对话。主动照片已读后，请明确指定照片编号 |
@@ -236,7 +241,7 @@ python3 ./scripts/inbox.py --root "$HOME/Pictures/拍给电脑" --read
 
 ## 升级和停用
 
-- **升级**时先结束等图并退出接收端，解压新版完整包，再用原来的安装选项运行脚本。被替换的程序、规则和 Skill 文件会备份到 `%LOCALAPPDATA%\PhotoRelay\backups` 下。原有配对和照片保留，重新启动后刷新手机固定入口即可。1.x 的旧照片不会自动进入新版收件箱。
+- **升级**时先结束等图并退出接收端，解压新版完整包，再用原来的安装选项运行脚本。被替换的程序、规则和 Skill 文件会备份到 `%LOCALAPPDATA%\PhotoRelay\backups` 下。原有配对和照片保留。重新启动接收端后，在手机上打开原快捷方式，刷新一次即可看到语言切换按钮。1.x 的旧照片不会自动进入新版收件箱。
 - **暂停使用**时退出接收端。已保存的主动照片仍能按编号读取。
 - **移除集成**时退出程序，删除开始菜单中的后台接收快捷方式、Codex 下的 `skills\photo-relay` 文件夹及 `AGENTS.md` 中从 `<!-- photo-relay:begin -->` 到 `<!-- photo-relay:end -->` 的整块内容，保留其他规则。其他 AI 也要移除相应的 Skill 或自定义指令。删除接收程序不会自动删除照片。
 
@@ -247,7 +252,7 @@ python3 ./scripts/inbox.py --root "$HOME/Pictures/拍给电脑" --read
 
 从源码构建需要 .NET 9 SDK 和 PowerShell 7。在仓库根目录运行 `.\PhotoRelay\build.ps1`。[构建脚本](PhotoRelay/build.ps1) 从 NuGet 获取固定版本的 QRCoder 与 ASP.NET Core 程序集并校验包哈希，输出 `PhotoRelay\bin\release-app\PhotoRelay.exe`。第三方许可和声明见 [PhotoRelay](PhotoRelay) 目录。
 
-测试使用合成照片、临时配置和回环端口 41784。浏览器测试使用 Chrome 或 Edge。编译后在仓库根目录逐条运行以下命令。若在已解压的 Windows 完整包中测试，可跳过编译，给最后三条命令分别追加 `--exe app/PhotoRelay.exe`。
+测试使用合成照片、临时配置和回环端口 41784。浏览器测试使用 Chrome 或 Edge。编译后在仓库根目录逐条运行以下命令。若在已解压的 Windows 完整包中测试，可跳过编译，给最后四条命令分别追加 `--exe app/PhotoRelay.exe`。
 
 ```powershell
 python -m pip install pillow playwright
@@ -255,6 +260,7 @@ python -B qa/portable_test.py
 python -B qa/resident_test.py
 python -B qa/v2_test.py --browser
 python -B qa/labels_test.py --browser
+python -B qa/language_test.py --browser
 ```
 
 </details>

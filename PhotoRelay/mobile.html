@@ -15,7 +15,12 @@
 body{margin:0;color:var(--ink);background:#f4f7fb;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
 main{max-width:490px;padding:calc(22px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));margin:auto}
 header,.row,.pill,button,.brand,.mark,.note{display:flex;align-items:center}
-header{justify-content:space-between;gap:10px;margin:0 2px 26px}
+header{gap:8px;flex-wrap:wrap;margin:0 2px 26px}
+header .brand{margin-right:auto;white-space:nowrap}
+#language{width:auto;min-width:56px;min-height:40px;padding:6px 10px;font-size:14px;border-radius:12px;background:white;border-color:#d6e2f5;white-space:nowrap}
+html:lang(en) #editor #plain{min-width:0}
+html:lang(en) #editor #finish{font-size:15px;line-height:1.3}
+html:lang(en) #markLabel::placeholder{font-size:13px}
 .brand{font-size:20px;font-weight:760;gap:10px;letter-spacing:.02em}
 .mark{justify-content:center;background:var(--blue);color:white;border-radius:12px;width:36px;height:36px}
 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
@@ -122,13 +127,30 @@ body.editing .mark{width:32px;height:32px;border-radius:10px}
 @media(min-height:850px){main{padding-top:42px}header{margin-bottom:36px}section{padding:42px 26px 25px}.hero{margin-bottom:26px}}
 @media(max-width:365px){#editor .toolBar button{flex-direction:column;gap:2px;font-size:12px}#editor .history button{font-size:13px;padding:4px 5px}.history svg{display:none}#editor .swatches button{width:31px}#editSwitch svg{display:none}#editSwitch{padding:10px}.editHeader p{font-size:11px}}
 @media(max-height:725px){#paper{width:min(100%,calc(39vh * var(--ratio,1)))}.editHelp{font-size:11px}.editHeader{padding-bottom:6px}.toolBar{margin-top:4px}.inputLabel{margin-top:0}.history button{min-height:38px}.editBottom{margin-top:8px}}
+@media(max-width:420px){
+  header{gap:6px}
+  header .brand{font-size:17px;gap:7px}
+  .pill{font-size:12px;padding:6px 9px;gap:5px}
+  html:lang(en) #editor .toolBar button{flex-direction:column;gap:2px;font-size:12px}
+  html:lang(en) #editor .history button{padding:4px 6px}
+  html:lang(en) #editor .history svg{display:none}
+}
+@media(max-width:355px){
+  header .brand,body.editing header .brand{font-size:15px;letter-spacing:0}
+  header .mark,body.editing header .mark{width:30px;height:30px;border-radius:10px}
+  #language{font-size:13px;min-width:48px;padding:6px 8px}
+  .pill{padding:5px 7px}
+  html:lang(en) #editor .inputLabel{font-size:13px;flex-wrap:wrap}
+  html:lang(en) #editor .editBottom{gap:6px}
+}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4"/><circle cx="19" cy="9" r=".6" stroke="#6ff4ce"/></svg></span>拍给电脑</div>
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4"/><circle cx="19" cy="9" r=".6" stroke="#6ff4ce"/></svg></span><span data-en="Photo Relay">拍给电脑</span></div>
   <span id="status" class="pill" role="status">连接中</span>
+  <button id="language" type="button" lang="en" hidden>English</button>
 </header>
 <section id="home">
   <div class="hero" id="hero" data-icon="busy" aria-hidden="true">
@@ -142,92 +164,139 @@ body.editing .mark{width:32px;height:32px;border-radius:10px}
     <svg class="busy" viewBox="0 0 80 80" stroke-width="5"><circle cx="40" cy="40" r="28" stroke="#d6e3ff"/><path d="M40 12a28 28 0 0 1 28 28" stroke="#204ed4"/></svg>
   </div>
   <div aria-live="polite" aria-atomic="true"><h1 id="title">正在连接电脑</h1><p id="desc">请让手机和电脑连接同一 Wi-Fi。</p></div>
-  <noscript>请在浏览器中启用 JavaScript，再重新打开此页。</noscript>
+  <noscript>请在浏览器中启用 JavaScript，再重新打开此页。<br>Enable JavaScript in your browser and reopen this page.</noscript>
   <div id="actions" hidden>
-    <label id="editSwitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l5 5m-15 5 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM3 21l6-1m-5-5 5 5M15 20h6"/></svg><span><b>标注和提问</b><small id="switchHint">关闭时，拍好确认即发送</small></span><input id="annotate" type="checkbox" role="switch" aria-label="标注和提问" autocomplete="off"></label>
+    <label id="editSwitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l5 5m-15 5 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM3 21l6-1m-5-5 5 5M15 20h6"/></svg><span><b data-en="Annotate and ask">标注和提问</b><small id="switchHint">关闭时，拍好确认即发送</small></span><input id="annotate" type="checkbox" role="switch" aria-label="标注和提问" data-aria-en="Annotate and ask" autocomplete="off"></label>
     <button id="camera" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4"/></svg><span id="cameraLabel">拍照发送</span></button>
-    <button id="album" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.4"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>从相册选一张</button>
+    <button id="album" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.4"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg><span data-en="Choose from library">从相册选一张</span></button>
     <input id="shot" type="file" accept="image/*" capture="environment" hidden>
     <input id="pick" type="file" accept="image/*" hidden>
   </div>
-  <button id="reconnect" type="button" hidden>重新连接</button>
-  <div id="notice" hidden><div id="result" role="status"></div><button type="button" id="retry" hidden>重新发送这张照片</button></div>
+  <button id="reconnect" type="button" hidden data-en="Reconnect">重新连接</button>
+  <div id="notice" hidden><div id="result" role="status"></div><button type="button" id="retry" hidden data-en="Retry this photo">重新发送这张照片</button></div>
   <div class="row" id="stats" hidden>
-    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8.5 16q3.5-3 7 0"/><circle cx="12" cy="19" r=".8"/></svg>局域网直传</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8.5 16q3.5-3 7 0"/><circle cx="12" cy="19" r=".8"/></svg><span data-en="Local Wi-Fi">局域网直传</span></span>
     <span id="count"></span>
   </div>
 </section>
 <section id="editor" hidden>
   <div class="editHeader">
-    <div><h2>标注和提问</h2><p id="editState" role="status">原图已暂存，等待你确认。</p></div>
-    <button type="button" id="cancel">取消</button>
+    <div><h2 data-en="Annotate and ask">标注和提问</h2><p id="editState" role="status">原图已暂存，等待你确认。</p></div>
+    <button type="button" id="cancel" data-en="Cancel">取消</button>
   </div>
   <div id="stage"><div id="paper">
-    <img id="photoPreview" alt="待标注的照片" draggable="false">
-    <canvas id="drawing" aria-label="在照片上拖动以标出重点，点编号切换标注"></canvas>
+    <img id="photoPreview" alt="待标注的照片" data-alt-en="Photo to annotate" draggable="false">
+    <canvas id="drawing" aria-label="在照片上拖动以标出重点，点编号切换标注" data-aria-en="Drag to draw a mark. Tap a number to edit it."></canvas>
     <div id="badges" aria-hidden="true"></div>
   </div></div>
-  <div class="toolBar" role="group" aria-label="标注工具">
-    <button type="button" data-tool="ellipse" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="8"/></svg>圈选</button>
-    <button type="button" data-tool="arrow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12"/></svg>箭头</button>
-    <button type="button" data-tool="rect" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>方框</button>
-    <button type="button" data-tool="pen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c2-4 8-15 12-13 5 3-13 18-5 16 3-1 10-14 9-8-1 6 0 10 4 3"/></svg>画笔</button>
+  <div class="toolBar" role="group" aria-label="标注工具" data-aria-en="Drawing tools">
+    <button type="button" data-tool="ellipse" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="8"/></svg><span data-en="Ellipse">圈选</span></button>
+    <button type="button" data-tool="arrow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12"/></svg><span data-en="Arrow">箭头</span></button>
+    <button type="button" data-tool="rect" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/></svg><span data-en="Box">方框</span></button>
+    <button type="button" data-tool="pen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c2-4 8-15 12-13 5 3-13 18-5 16 3-1 10-14 9-8-1 6 0 10 4 3"/></svg><span data-en="Pen">画笔</span></button>
   </div>
   <div class="colors">
-    <div class="swatches" role="group" aria-label="画笔颜色">
-      <button type="button" data-color="#FF394B" aria-label="红色" aria-pressed="true"></button>
-      <button type="button" data-color="#FFD128" aria-label="黄色" aria-pressed="false"></button>
-      <button type="button" data-color="#00E0A3" aria-label="绿色" aria-pressed="false"></button>
-      <button type="button" data-color="#287CFF" aria-label="蓝色" aria-pressed="false"></button>
-      <button type="button" data-color="#FFFFFF" aria-label="白色" aria-pressed="false"></button>
+    <div class="swatches" role="group" aria-label="画笔颜色" data-aria-en="Drawing colors">
+      <button type="button" data-color="#FF394B" aria-label="红色" data-aria-en="Red" aria-pressed="true"></button>
+      <button type="button" data-color="#FFD128" aria-label="黄色" data-aria-en="Yellow" aria-pressed="false"></button>
+      <button type="button" data-color="#00E0A3" aria-label="绿色" data-aria-en="Green" aria-pressed="false"></button>
+      <button type="button" data-color="#287CFF" aria-label="蓝色" data-aria-en="Blue" aria-pressed="false"></button>
+      <button type="button" data-color="#FFFFFF" aria-label="白色" data-aria-en="White" aria-pressed="false"></button>
     </div>
     <div class="history">
-      <button type="button" class="subtle" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12q6 0 6 6v3"/></svg>撤销</button>
-      <button type="button" class="subtle" id="clear" disabled>清空</button>
+      <button type="button" class="subtle" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12q6 0 6 6v3"/></svg><span data-en="Undo">撤销</span></button>
+      <button type="button" class="subtle" id="clear" disabled data-en="Clear">清空</button>
     </div>
   </div>
   <div id="markEditor" hidden>
     <div class="markRow">
       <span id="markCount" aria-live="polite"></span>
-      <div id="markList" role="group" aria-label="点编号切换要编辑的标注"></div>
+      <div id="markList" role="group" aria-label="点编号切换要编辑的标注" data-aria-en="Select a numbered mark to edit"></div>
     </div>
     <div class="nameRow">
       <div class="markInput">
-        <input type="text" id="markLabel" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="标注名称或说明">
-        <button type="button" id="clearLabel" aria-label="清除这条说明" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></button>
+        <input type="text" id="markLabel" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="标注名称或说明" data-aria-en="Mark label">
+        <button type="button" id="clearLabel" aria-label="清除这条说明" data-aria-en="Clear this label" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></button>
       </div>
-      <button type="button" id="deleteMark">删除此项</button>
+      <button type="button" id="deleteMark" data-en="Delete">删除此项</button>
     </div>
   </div>
-  <label class="inputLabel" for="note">整图说明或提问（选填）<span id="noteCount">0 / 2000</span></label>
-  <textarea id="note" rows="2" maxlength="2000" autocorrect="off" autocomplete="off" placeholder="例如，帮我比较 1 号和 2 号标注"></textarea>
+  <label class="inputLabel" for="note"><b data-en="Photo note (optional)">整图说明或提问（选填）</b><span id="noteCount">0 / 2000</span></label>
+  <textarea id="note" rows="2" maxlength="2000" autocorrect="off" autocomplete="off" placeholder="例如，帮我比较 1 号和 2 号标注" data-placeholder-en="For example, compare marks 1 and 2."></textarea>
   <div id="editAlert" role="alert" hidden></div>
   <div class="editBottom">
-    <button id="plain" type="button">仅发原图</button>
-    <button id="finish" type="button" disabled>发送标注和说明</button>
+    <button id="plain" type="button" data-en="Photo only">仅发原图</button>
+    <button id="finish" type="button" disabled data-en="Send annotations">发送标注和说明</button>
   </div>
-  <p class="editHelp">拖动可连续标注，点编号填写名称。原图单独保存。</p>
+  <p class="editHelp" data-en="Drag to draw. Tap a number to add a label. The clean photo is saved separately.">拖动可连续标注，点编号填写名称。原图单独保存。</p>
 </section>
-<div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-2 2-2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2Z"/><path d="M9 10h6m-3-3v6m-1 6h2"/></svg><div><p id="bookmark">这是临时 IP 入口。要跨网络复用桌面图标，请先切换到固定入口，再添加到主屏幕。</p><a id="fixedLink" rel="noreferrer" hidden>打开固定入口 →</a></div></div>
-<details><summary>连接与隐私</summary>
-  <p>请保持电脑接收端在线，手机和电脑连接同一可信 Wi-Fi。若网络禁用了 .local，可临时使用电脑上的 IP 入口。</p>
-  <p>这里只发送你确认拍摄或选中的照片。局域网连接使用 HTTP，请在可信网络使用，并妥善保管链接和二维码。</p>
-  <p>Codex 正在等图时，照片提交给当前对话。主动发送会存入电脑上的 AI 收件箱，等你在对话中要求读取。可以用标注编号指明位置，例如「看 2 号标注」。</p>
-  <p>开启标注后，原图会先暂存到电脑。圈画和文字独立保存，不能遮挡或抹去原图中的隐私信息。</p>
+<div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-2 2-2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2Z"/><path d="M9 10h6m-3-3v6m-1 6h2"/></svg><div><p id="bookmark" data-en="This link uses a temporary IP address. Open the permanent link before saving a home screen shortcut for use on other networks.">这是临时 IP 入口。要跨网络复用桌面图标，请先切换到固定入口，再添加到主屏幕。</p><a id="fixedLink" rel="noreferrer" hidden data-en="Open permanent link →">打开固定入口 →</a></div></div>
+<details><summary data-en="Connection and privacy">连接与隐私</summary>
+  <p data-en="Keep the PC receiver running. Connect both devices to the same trusted Wi-Fi. If the network blocks .local addresses, use the temporary IP link on your PC.">请保持电脑接收端在线，手机和电脑连接同一可信 Wi-Fi。若网络禁用了 .local，可临时使用电脑上的 IP 入口。</p>
+  <p data-en="Only the photo you take or select is uploaded. The connection uses unencrypted HTTP. Use a trusted network and keep your link and QR code private.">这里只发送你确认拍摄或选中的照片。局域网连接使用 HTTP，请在可信网络使用，并妥善保管链接和二维码。</p>
+  <p data-en="When Codex is waiting, your photo goes directly to that chat. Otherwise it goes to your PC’s AI inbox until you ask an assistant to open it. To refer to a specific area, say “Look at mark 2.”">Codex 正在等图时，照片提交给当前对话。主动发送会存入电脑上的 AI 收件箱，等你在对话中要求读取。可以用标注编号指明位置，例如「看 2 号标注」。</p>
+  <p data-en="When annotations are on, the PC temporarily holds the clean photo while you edit. Drawings and notes are saved separately and cannot hide private details in the photo.">开启标注后，原图会先暂存到电脑。圈画和文字独立保存，不能遮挡或抹去原图中的隐私信息。</p>
 </details>
 </main>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-if (location.hostname.toLowerCase().endsWith('.local')) {
-  $('bookmark').innerHTML='<strong>已打开固定入口。</strong>在浏览器菜单里选「添加到主屏幕」。换到支持局域网互访和 .local 的 Wi-Fi 后，继续用同一个图标。';
+const languageKey = 'photo-relay.language';
+function preferredLanguage() {
+  try {
+    const saved = localStorage.getItem(languageKey);
+    if (saved === 'zh-CN' || saved === 'en') return saved;
+  } catch {} // Private browsing may disable storage.
+  return /^zh(?:-|$)/i.test(navigator.language) ? 'zh-CN' : 'en';
 }
+let language = preferredLanguage();
+const translate = pair => pair[language === 'en' ? 1 : 0];
+if (location.hostname.toLowerCase().endsWith('.local')) {
+  $('bookmark').removeAttribute('data-en');
+  $('bookmark').innerHTML='<strong data-en="Permanent link active. ">已打开固定入口。</strong><span data-en="Choose “Add to Home Screen” in your browser. Reuse the shortcut on Wi-Fi networks that allow local connections and .local names.">在浏览器菜单里选「添加到主屏幕」。换到支持局域网互访和 .local 的 Wi-Fi 后，继续用同一个图标。</span>';
+}
+// Bind only app-owned labels. Never rewrite a user input, image or drawing.
+const labels = [];
+for (const [selector, attribute] of [['data-en',null],['data-aria-en','aria-label'],['data-alt-en','alt'],['data-placeholder-en','placeholder']]) {
+  for (const el of document.querySelectorAll('['+selector+']')) {
+    const zh = attribute ? el.getAttribute(attribute) : el.textContent;
+    labels.push({el,attribute,pair:[zh,el.getAttribute(selector)]});
+  }
+}
+// Retain both versions of the current status, error and receipt so switching
+// languages never has to retry a request or reconstruct an editor session.
+const messages = new Map();
+function applyLanguage() {
+  const en = language === 'en';
+  document.documentElement.lang = language;
+  document.title = en ? 'Photo Relay' : '拍给电脑';
+  const toggle = $('language');
+  toggle.textContent = en ? '中文' : 'English';
+  toggle.lang = en ? 'zh-CN' : 'en';
+  toggle.hidden = false;
+  for (const {el,attribute,pair} of labels) {
+    if (attribute) el.setAttribute(attribute, translate(pair));
+    else el.textContent = translate(pair);
+  }
+  for (const [id,pair] of messages) setText(id,pair);
+  markPrompt();
+}
+$('language').onclick = () => {
+  language = language === 'en' ? 'zh-CN' : 'en';
+  try { localStorage.setItem(languageKey,language); } catch {}
+  applyLanguage();
+};
 const key = new URLSearchParams(location.search).get('k') || location.hash.slice(1);
 const maxBytes = 12 * 1024 * 1024;
 let state = null, stopped = false, busy = false, polling = null, again = 0;
 let pending = null, success = false;
 let draft = null;
-function setText(id, s) { if ($(id).textContent !== s) $(id).textContent = s; }
+function setText(id, value) {
+  if (Array.isArray(value)) messages.set(id,value);
+  else messages.delete(id);
+  const text = Array.isArray(value) ? translate(value) : value;
+  if ($(id).textContent !== text) $(id).textContent = text;
+}
 function badge(label, cls) {
   setText('status', label);
   $('status').className = 'pill ' + cls;
@@ -249,19 +318,19 @@ function report(text = '', failed = false, retry = null) {
 }
 function expired() {
   stopped = true; state = null; report();
-  badge('未连接','offline');
-  scene('idle','请重新扫码','在电脑上打开「拍给电脑」，用手机扫描窗口中的二维码。');
+  badge(['未连接','Offline'],'offline');
+  scene('idle',['请重新扫码','Scan again'],['在电脑上打开「拍给电脑」，用手机扫描窗口中的二维码。','Open Photo Relay on your PC and scan its QR code with your phone.']);
 }
 function offline() {
   state = null;
   $('retry').hidden = true;
   if (success) {
-    badge('已送达','online');
-    scene('done','照片已送达','本次传输已完成，电脑接收端现在未连接。');
+    badge(['已送达','Delivered'],'online');
+    scene('done',['照片已送达','Photo delivered'],['本次传输已完成，电脑接收端现在未连接。','Your photo arrived. The receiver is now offline.']);
     return;
   }
-  badge('连接中断','offline');
-  scene('idle','正在重新连接','请确认电脑端仍在运行，手机与电脑连着同一 Wi-Fi。',false,true);
+  badge(['连接中断','Offline'],'offline');
+  scene('idle',['正在重新连接','Reconnecting'],['请确认电脑端仍在运行，手机与电脑连着同一 Wi-Fi。','Make sure Photo Relay is running on your PC and both devices are on the same Wi-Fi network.'],false,true);
 }
 function render(s) {
   state = s;
@@ -272,20 +341,20 @@ function render(s) {
     $('fixedLink').hidden = false;
   }
   if (pending && s.ticket !== pending.ticket) {
-    report('接收状态已经改变，请在电脑上确认上一张是否送达。', true);
+    report(['接收状态已经改变，请在电脑上确认上一张是否送达。','The receiving mode changed. Check your PC to see if the previous photo arrived.'], true);
   } else if (s.waiting && s.ready && success) {
     report();
   }
   $('retry').hidden = !pending || pending.ticket !== s.ticket || !s.ready;
-  badge('已连接','online');
-  setText('count','电脑已收 ' + s.count + ' 张');
+  badge(['已连接','Online'],'online');
+  setText('count',['电脑已收 ' + s.count + ' 张', 'Received: ' + s.count]);
   if (s.ready && s.ticket) {
-    if (s.waiting) scene('take','Codex 正在等图','这张照片会交给正在等图的对话。需要指明位置时，先开启标注。',true);
-    else scene('take','电脑已准备好','随时发送到电脑的 AI 收件箱，再到对话里请 AI 读取。',true);
+    if (s.waiting) scene('take',['Codex 正在等图','Codex is waiting for a photo'],['这张照片会交给正在等图的对话。需要指明位置时，先开启标注。','Your next photo goes to the waiting chat. Turn on annotations first to highlight details.'],true);
+    else scene('take',['电脑已准备好','PC ready'],['随时发送到电脑的 AI 收件箱，再到对话里请 AI 读取。','Send a photo to the AI inbox on your PC. Ask your assistant to open it in any chat.'],true);
   } else if (success) {
-    scene('done','照片已送达','本次接收已完成。保留此页面，电脑再次等图时会自动更新。');
+    scene('done',['照片已送达','Photo delivered'],['本次接收已完成。保留此页面，电脑再次等图时会自动更新。','Keep this page open. It will update when your PC requests another photo.']);
   } else {
-    scene('idle','等待电脑开启接收','请在电脑上开启接收，或让 Codex 开始等图。此页面会自动更新。');
+    scene('idle',['等待电脑开启接收','Inbox paused'],['请在电脑上开启接收，或让 Codex 开始等图。此页面会自动更新。','Enable the inbox on your PC or ask Codex to wait for a photo. This page updates automatically.']);
   }
 }
 function cancelPoll() {
@@ -359,8 +428,12 @@ function delivered(data, total = 0, hasNote = false) {
   const count = total ? ' · 共 '+total+' 处标注' : '';
   const destination = data.waiting ? '请回电脑查看当前对话。' : '已放入 AI 收件箱。在对话里说“读取刚发的照片”即可。';
   const hint = total ? '也可以说“看 '+Math.min(2,total)+' 号标注”。' : '';
-  report(type+'已送达'+stamp+count+'。'+destination+hint);
-  scene('done','已送达','正在更新接收状态。');
+  const idEn = stamp ? ' · Photo ID ' + data.id.slice(0,8) : '';
+  const countEn = total ? ' · ' + total + (total === 1 ? ' mark' : ' marks') : hasNote ? ' · With note' : '';
+  const destinationEn = data.waiting ? 'Return to the waiting chat on your PC.' : 'Saved to the AI inbox. Ask “Read the photo I just sent.”';
+  const hintEn = total ? ' Try “Look at mark '+Math.min(2,total)+'.”' : '';
+  report([type+'已送达'+stamp+count+'。'+destination+hint, 'Delivered'+idEn+countEn+'. '+destinationEn+hintEn]);
+  scene('done',['已送达','Delivered'],['正在更新接收状态。','Checking receiver status.']);
 }
 function newId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -377,45 +450,45 @@ async function submit(route,ticket,body,sendId = null) {
     });
     const data = await response.json().catch(()=>({}));
     if (response.ok && data.ok) return data;
-    throw Object.assign(new Error('upload'),{status:response.status,detail:data.message});
+    throw Object.assign(new Error('upload'),{status:response.status,detail:data.message,detailEn:data.messageEn});
   } finally { clearTimeout(limit); }
 }
 async function send(task,file) {
   if (busy || stopped || draft || !task.ticket) return;
   if (state && state.ticket !== task.ticket) {
-    report('电脑的接收任务已变化。照片没有发送，请为当前任务重新拍摄或选择。',true);
+    report(['电脑的接收任务已变化。照片没有发送，请为当前任务重新拍摄或选择。','The receiving mode changed. Your photo was not sent. Take or select a photo for the current request.'],true);
     poll(); return;
   }
   busy = true; cancelPoll(); report();
   try {
     if (!task.image) {
-      scene('busy','正在处理照片','正在手机上调整尺寸和方向。');
+      scene('busy',['正在处理照片','Preparing photo'],['正在手机上调整尺寸和方向。','Resizing and rotating the image on your phone.']);
       task.image = await prepare(file);
     }
     if (task.annotate) {
-      scene('busy','正在暂存原图','稍后可逐项标注，也可填写整图说明或提问。');
+      scene('busy',['正在暂存原图','Saving a draft on your PC'],['稍后可逐项标注，也可填写整图说明或提问。','Next, label individual marks or add a note for the whole photo.']);
       const data = await submit('/draft',task.ticket,task.image.blob);
       if (!data.draftId) throw new Error('no draft');
       openEditor(task,data.draftId,data.expiresIn);
     } else {
-      scene('busy','正在发送','请保持此页面打开，等待电脑确认收到。');
+      scene('busy',['正在发送','Sending photo'],['请保持此页面打开，等待电脑确认收到。','Keep this page open until your PC confirms delivery.']);
       delivered(await submit('/photo',task.ticket,task.image.blob,task.id));
     }
   } catch (err) {
     if ([401,403].includes(err.status)) return expired();
     if (err.status === 409 || err.status === 410) {
-      report('这次接收已结束。请检查电脑是否已收到照片，必要时重新拍摄。',true);
+      report(['这次接收已结束。请检查电脑是否已收到照片，必要时重新拍摄。','The request ended. Check your PC for the photo before taking another one.'],true);
     } else if (!task.image) {
-      report('手机无法处理这张图片。请换用 JPEG 或 PNG 格式，或重新拍摄。',true);
+      report(['手机无法处理这张图片。请换用 JPEG 或 PNG 格式，或重新拍摄。','Your phone could not process the image. Choose a JPEG or PNG, or take a new photo.'],true);
     } else {
       const retryable = !err.status || [408,429].includes(err.status) || err.status >= 500;
-      report(err.detail || '尚未收到电脑确认，请查看电脑后重试。',true,retryable ? task : null);
+      report([err.detail || '尚未收到电脑确认，请查看电脑后重试。',err.detailEn || 'No confirmation yet. Check the PC before retrying.'],true,retryable ? task : null);
     }
   } finally {
     busy = false;
     if (draft) editControls();
     else if (!stopped) {
-      if (!success) scene('idle','正在检查接收状态','请稍候。');
+      if (!success) scene('idle',['正在检查接收状态','Checking receiver status'],['请稍候。','Please wait.']);
       poll();
     }
   }
@@ -426,8 +499,8 @@ let tool = 'ellipse', ink = '#FF394B', marks = [], selected = -1, active = null,
 function syncSwitch() {
   const on = $('annotate').checked;
   $('editSwitch').classList.toggle('on',on);
-  setText('switchHint',on ? '开启后，先暂存原图再标注' : '关闭时，拍好确认即发送');
-  setText('cameraLabel',on ? '拍照后标注' : '拍照发送');
+  setText('switchHint',on ? ['开启后，先暂存原图再标注','Save a draft on the PC before editing'] : ['关闭时，拍好确认即发送','Send as soon as you confirm']);
+  setText('cameraLabel',on ? ['拍照后标注','Take and annotate'] : ['拍照发送','Take and send']);
 }
 function editMessage(s = '') {
   setText('editAlert',s);
@@ -466,9 +539,12 @@ function openEditor(task,id,expiresIn) {
   const tick = () => {
     if (!draft || busy) return;
     const seconds = Math.ceil((draft.until - Date.now())/1000);
-    setText('editState',seconds>0 ? '原图已暂存 · 请在 '+Math.floor(seconds/60)+'分'+String(seconds%60).padStart(2,'0')+'秒 内发送' : '暂存可能已过期，请重新拍摄。');
+    const minutes = Math.floor(seconds/60), rest = String(seconds%60).padStart(2,'0');
+    setText('editState', seconds > 0
+      ? ['原图已暂存 · 请在 '+minutes+'分'+rest+'秒 内发送','Draft on PC · Send within '+minutes+':'+rest]
+      : ['暂存可能已过期，请重新拍摄。','Draft may have expired. Take another photo.']);
   };
-  setText('editState','原图已暂存，等待你确认。');
+  setText('editState',['原图已暂存，等待你确认。','Draft on PC. Send when ready.']);
   queueMicrotask(tick);
   editTimer=setInterval(tick,1000);
 }
@@ -487,7 +563,7 @@ function closeEditor() {
   document.body.classList.remove('editing');
   $('editor').hidden = true;
   $('home').hidden = false;
-  scene('idle','正在检查接收状态','请稍候。');
+  scene('idle',['正在检查接收状态','Checking receiver status'],['请稍候。','Please wait.']);
   window.scrollTo(0,0);
 }
 function paintMark(mark) {
@@ -591,11 +667,15 @@ function revealMark() {
   if(chip.bottom>box.bottom-3)list.scrollTop+=chip.bottom-box.bottom+3;
   else if(chip.top<box.top+3)list.scrollTop+=chip.top-box.top-3;
 }
+function markPrompt() {
+  const number = selected + 1;
+  $('markLabel').placeholder = selected < 0 ? '' : translate([number+' 号名称或说明（选填）','Label '+number+' (optional)']);
+}
 function selectMark(index) {
   selected=Math.min(index,marks.length-1);
   const list=$('markList'), input=$('markLabel');
   $('markEditor').hidden=!marks.length;
-  setText('markCount','共 '+marks.length+' 处');
+  setText('markCount',['共 '+marks.length+' 处', marks.length + (marks.length === 1 ? ' mark' : ' marks')]);
   list.replaceChildren();
   marks.forEach((mark,i)=>{
     const button=document.createElement('button');
@@ -612,7 +692,7 @@ function selectMark(index) {
     list.append(button);
   });
   input.value=marks[selected]?.label||'';
-  input.placeholder=(selected+1)+' 号名称或说明（选填）';
+  markPrompt();
   $('clearLabel').hidden=!input.value;
   revealMark();
   positionBadges();
@@ -668,7 +748,7 @@ function trace(e) {
     const prev=pts[pts.length-1];
     if(Math.hypot((prev[0]-p[0])*drawing.width,(prev[1]-p[1])*drawing.height)<2) return;
     if(pts.length>=active.limit) {
-      editMessage('这条线已达到长度上限，请抬手后再画。');
+      editMessage(['这条线已达到长度上限，请抬手后再画。','This line has reached its limit. Lift your finger and start a new line.']);
       return;
     }
     pts.push(p);
@@ -682,7 +762,7 @@ drawing.addEventListener('pointerdown',e=>{
   const left=8000-marks.reduce((n,m)=>n+m.points.length,0);
   if(marks.length>=80 || left<2) {
     if(badge>=0)return selectMark(badge);
-    return editMessage('已到标注上限，请删除部分标注后再画。');
+    return editMessage(['已到标注上限，请删除部分标注后再画。','Too many marks. Remove a few before drawing more.']);
   }
   if(document.activeElement===$('markLabel')||document.activeElement===$('note'))document.activeElement.blur();
   editMessage();
@@ -705,7 +785,7 @@ drawing.addEventListener('pointerup',e=>{
     marks.push(m);
     selectMark(marks.length-1);
   } else {
-    editMessage('在照片上按住并拖动，即可画出标注。');
+    editMessage(['在照片上按住并拖动，即可画出标注。','Press and drag on the photo to draw a mark.']);
     editControls();
   }
   paint();
@@ -729,31 +809,31 @@ for (const attr of ['tool','color']) {
 }
 $('undo').onclick=()=>removeMark(marks.length-1);
 $('clear').onclick=()=>{
-  if((marks.length>1||marks.some(m=>m.label))&&!confirm('清空全部标注和逐项说明？整图说明会保留。'))return;
+  if((marks.length>1||marks.some(m=>m.label))&&!confirm(translate(['清空全部标注和逐项说明？整图说明会保留。','Clear all marks and labels? Your overall note will stay.'])))return;
   marks=[]; selectMark(-1); paint(); editMessage();
 };
 $('note').oninput=editControls;
 async function finalize(mode) {
   if(busy || active || !draft)return;
   const cancel=mode==='cancel', plain=mode==='plain';
-  if(cancel && hasEdits() && !confirm('取消这次发送？照片和标注不会交给 AI。'))return;
-  if(plain && hasEdits() && !confirm('丢弃所有圈画和说明，仅发送原图？'))return;
+  if(cancel && hasEdits() && !confirm(translate(['取消这次发送？照片和标注不会交给 AI。','Discard this draft? The photo and annotations will not be sent to the assistant.'])))return;
+  if(plain && hasEdits() && !confirm(translate(['丢弃所有圈画和说明，仅发送原图？','Discard all marks and notes and send only the clean photo?'])))return;
   if(mode==='finish' && !hasEdits())return;
   busy=true;editControls();editMessage();
-  setText('editState',cancel?'正在取消…':'正在提交，请稍候…');
+  setText('editState',cancel?['正在取消…','Canceling…']:['正在提交，请稍候…','Sending, please wait…']);
   const body=cancel?{draftId:draft.id}:{draftId:draft.id,note:plain?'':$('note').value.trim(),marks:plain?[]:marks};
   try {
     const data=await submit(cancel?'/cancel':'/finish',draft.ticket,body);
     closeEditor();
-    if(cancel)report('已取消，本次照片未提交给 AI。',true);
+    if(cancel)report(['已取消，本次照片未提交给 AI。','Canceled. Your photo was not sent to the assistant.'],true);
     else delivered(data,body.marks.length,!!body.note);
   } catch(err){
     if([401,403].includes(err.status)){closeEditor();expired();}
     else if([409,410,404].includes(err.status)){
       closeEditor();
-      report('这次暂存已结束，或照片已经送达。请在电脑确认，必要时重新拍摄。',true);
+      report(['这次暂存已结束，或照片已经送达。请在电脑确认，必要时重新拍摄。','This draft expired or was already sent. Check your PC before taking another photo.'],true);
     }else{
-      editMessage(err.detail || '电脑未确认，请检查网络后重试。当前标注仍保留。');
+      editMessage([err.detail || '电脑未确认，请检查网络后重试。当前标注仍保留。',err.detailEn || 'No confirmation yet. Check the network and try again. Your edits are still here.']);
     }
   }finally{
     busy=false;
@@ -764,7 +844,12 @@ $('cancel').onclick=()=>finalize('cancel');
 $('plain').onclick=()=>finalize('plain');
 $('finish').onclick=()=>finalize('finish');
 $('annotate').onchange=syncSwitch;
+setText('status',['连接中','Connecting']);
+setText('title',['正在连接电脑','Connecting to PC']);
+setText('desc',['请让手机和电脑连接同一 Wi-Fi。','Connect your phone and PC to the same Wi-Fi network.']);
+setText('editState',['原图已暂存，等待你确认。','Draft on PC. Send when ready.']);
 syncSwitch();
+applyLanguage();
 for (const [button,id] of [['camera','shot'],['album','pick']]) {
   const input = $(id);
   let task;

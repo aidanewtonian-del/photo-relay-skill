@@ -132,9 +132,9 @@ internal static class Program
             {
                 Console.OutputEncoding = Utf8;
                 if (args[0] is "--inbox" or "--read" or "--ack") return Inbox.Run(args);
-                if (args[0] is not ("--wait" or "--status" or "--stop-test" or "--snapshot" or "--minimize-test"))
+                if (args[0] is not ("--wait" or "--status" or "--stop-test" or "--snapshot" or "--minimize-test" or "--toggle-language-test"))
                 { Console.WriteLine("{\"status\":\"invalid\"}"); return 2; }
-                if (args[0] is "--stop-test" or "--snapshot" or "--minimize-test" && !Paths.Test) return 2;
+                if (!Paths.Test && args[0] is not ("--wait" or "--status")) return 2;
                 return Bridge.Client(args).GetAwaiter().GetResult();
             }
             // Both the shortcut and the downloadable file use the same installed copy and firewall rule.
@@ -160,7 +160,12 @@ internal static class Program
         {
             if (cli) Console.WriteLine(JsonSerializer.Serialize(new { status="error", message=ex.Message }, Json));
             else if (Paths.Test) File.WriteAllText(Path.Combine(Paths.Root,"startup-error.log"),ex.ToString());
-            else if (!background) MessageBox.Show("接收端无法启动。\n" + ex.Message,"拍给电脑", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (!background)
+            {
+                bool en = DesktopLanguage.English();
+                MessageBox.Show((en ? "Photo Relay could not start.\n" : "接收端无法启动。\n") + ex.Message,
+                    en ? "Photo Relay" : "拍给电脑", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             return 1;
         }
     }

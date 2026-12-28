@@ -4,27 +4,29 @@
 
 **Send a photo from your phone to an AI assistant on your Windows PC.** Open a home screen shortcut, take a photo, then ask your assistant to “read the photo I just sent.” You can also ask the assistant to wait for a new photo and keep working in the same chat. All you need on your phone is a browser.
 
+**Choose a language on each device.** At the top of the PC window or phone page, select **English** to switch to English or **中文** to switch to Simplified Chinese. Each device switches immediately. You can keep using your current shortcut without refreshing the page or pairing again.
+
 [Download and install](#download-and-install) · [Send your first photo](#send-your-first-photo) · [Add numbered annotations](#add-numbered-annotations) · [Connect another AI assistant](#connect-another-ai-assistant) · [Troubleshooting](#troubleshooting)
 
 | What you want to do | What to look for on your phone | What happens |
 | --- | --- | --- |
-| Take a photo now and ask about it later | **电脑已准备好** (PC ready) | The photo goes to your local inbox. Choose a chat and ask the assistant to read it. |
-| Show the assistant a detail it needs | **Codex 正在等图** (Codex is waiting for a photo) | The waiting chat receives the next photo. No follow-up message is needed. |
-| Label several parts of a photo | Turn on **标注和提问** (Annotate and ask) before taking or choosing a photo. | Both modes support annotations. The PC keeps the clean image separate from the numbered preview and labels. |
+| Take a photo now and ask about it later | **PC ready** | The photo goes to your local inbox. Choose a chat and ask the assistant to read it. |
+| Show the assistant a detail it needs | **Codex is waiting for a photo** | The waiting chat receives the next photo. No follow-up message is needed. |
+| Label several parts of a photo | Turn on **Annotate and ask** before taking or choosing a photo. | Both modes support annotations. The PC keeps the clean image separate from the numbered preview and labels. |
 
 For example, take a photo of the ports on a device and label each one. Ask the assistant to check the names today. Later, use the photo ID to ask for wiring instructions that refer to those numbers.
 
 > [!NOTE]
-> The v2.1.0 receiver, phone interface and installer messages are in Chinese. This guide pairs the labels you see on screen with their English meanings. You can use the English prompts below in your chat.
+> The PowerShell installer messages, Start menu shortcut and photo folder names remain in Chinese. This guide shows their exact names and includes a command to start the receiver without typing Chinese.
 
 ## Download and install
 
 **Start with the full Windows package.** The receiver saves photos to your PC. The skill tells your assistant when to open them and how to match each annotation to its label. The receiver itself makes no model calls and needs no API key.
 
-| Download v2.1.0 | Choose this if… | Contents |
+| Download v2.2.0 | Choose this if… | Contents |
 | --- | --- | --- |
-| [Full package for Windows x64](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.1.0/photo-relay-windows-x64-v2.1.0.zip) | You are installing for the first time, upgrading the receiver or setting up Codex. | `Install.ps1`, `app\PhotoRelay.exe`, `skills\photo-relay` and the Chinese quick start guide `快速上手.html` |
-| [Skill only](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.1.0/photo-relay-skill-v2.1.0.zip) | You already have the receiver or want another assistant to read saved photos. | A `photo-relay` folder with instructions, the protocol and a Python reader. This ZIP does not include the receiver. |
+| [Full package for Windows x64](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) | You are installing for the first time, upgrading the receiver or setting up Codex. | `Install.ps1`, `app\PhotoRelay.exe`, `skills\photo-relay` and the Chinese quick start guide `快速上手.html` |
+| [Skill only](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-skill-v2.2.0.zip) | You already have the receiver or want another assistant to read saved photos. | A `photo-relay` folder with instructions, the protocol and a Python reader. This ZIP does not include the receiver. |
 
 See the [latest release](https://github.com/aidanewtonian-del/photo-relay-skill/releases/latest) for newer packages. GitHub’s **Code → Download ZIP** gives you the [source code to build yourself](#build-and-test).
 
@@ -35,7 +37,7 @@ See the [latest release](https://github.com/aidanewtonian-del/photo-relay-skill/
 - **Phone** — A browser that can take a photo or select one from your library. Connect both devices to a trusted local network that allows them to reach each other, such as your home Wi-Fi.
 
 > [!IMPORTANT]
-> Version 2.1.0 depends on .NET 9, which [reached end of support on November 10, 2026](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core). Consider this before deploying it. Photo Relay uses unencrypted HTTP between the phone and PC. Use it only on a trusted local network and never forward the receiver port to the internet.
+> Version 2.2.0 depends on .NET 9, which [reached end of support on November 10, 2026](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core). Consider this before deploying it. Photo Relay uses unencrypted HTTP between the phone and PC. Use it only on a trusted local network and never forward the receiver port to the internet.
 
 ### 2. Install the receiver and Codex skill
 
@@ -58,15 +60,17 @@ The [installer](Install.ps1) places the receiver in `%LOCALAPPDATA%\PhotoRelay`.
 
 ### 3. Pair once and save a home screen shortcut
 
+The PC checks your Windows display language and the phone checks your browser’s preferred language. On first use, each device shows Simplified Chinese if that language setting is Chinese and English otherwise. Windows saves your choice for your account. Your phone browser saves it separately for each address.
+
 1. After installation, open the receiver window from PowerShell.
 
    ```powershell
    & "$env:LOCALAPPDATA\PhotoRelay\PhotoRelay.exe"
    ```
 
-2. Under **电脑网络** (PC network), select a network your phone can reach. Scan the QR code marked **固定入口** (permanent link) and open it in your phone browser.
-3. Look for **已打开固定入口** (permanent link opened). Use your browser’s **Add to Home Screen** action. If you see **临时 IP 入口** (temporary IP link), tap **打开固定入口** (open permanent link) before saving the shortcut.
-4. Leave the receiver open or minimized. If you see **主动接收已暂停** (inbox paused), click **开启主动接收** (enable inbox).
+2. Under **PC network**, select a network your phone can reach. Scan the QR code marked **Permanent link** and open it in your phone browser.
+3. Check for **Permanent link active**. If you opened a temporary IP link, tap **Open permanent link** first. Then choose **Add to Home Screen** in your browser.
+4. Leave the receiver open or minimized. If you see **Inbox paused**, click **Enable inbox**.
 
 For everyday use, start **拍给电脑（后台接收）** from the Windows Start menu, then tap the shortcut on your phone. If typing the Chinese name is inconvenient, run this equivalent command.
 
@@ -80,8 +84,8 @@ Double-click the tray icon to open the receiver, or right-click it to quit. Clos
 
 ### Send to the inbox and choose a chat later
 
-1. Open the shortcut on your phone. Check for **电脑已准备好** (PC ready). Leave annotations off for this first test.
-2. Tap **拍照发送** (take and send a photo) or **从相册选一张** (choose from your library). Confirm the photo. When you see **已送达** (delivered), note the eight-character **照片编号** (photo ID).
+1. Open the shortcut on your phone. Check for **PC ready**. Leave annotations off for this first test.
+2. Tap **Take and send** or **Choose from library**. Confirm the photo. When you see **Delivered**, note the eight-character **Photo ID**.
 3. Open a new Codex chat on your PC and try this prompt.
 
 > Read the photo I just sent from my phone. Describe it in one sentence.
@@ -94,19 +98,19 @@ Try asking your assistant for a specific detail.
 
 > I need to identify this device. Wait for me to photograph the label on the back, then read the model number.
 
-After the assistant prompts you, open the phone shortcut. **Wait for “Codex 正在等图” before taking the photo.** Confirm it and return to the chat for the answer. The initial wait is 180 seconds by default. Starting an annotation can extend it. To stop waiting, click **取消本次等待** (cancel this wait) on the PC.
+After the assistant prompts you, open the phone shortcut. **Wait for “Codex is waiting for a photo” before taking the photo.** Confirm it and return to the chat for the answer. The initial wait is 180 seconds by default. Starting an annotation can extend it. To stop waiting, click **Cancel request** on the PC.
 
 A photo sent this way goes only to the waiting chat. Its ID appears on the phone, but you cannot retrieve it from the inbox. If you need the photo in a different chat, cancel the wait and check that the inbox is active before sending.
 
 ## Add numbered annotations
 
-1. **Before** taking or choosing a photo, turn on **标注和提问** (Annotate and ask). Tap **拍照后标注** (take a photo and annotate) or **从相册选一张** (choose from your library). The PC holds the clean image in memory until you submit the draft.
-2. Choose **圈选** (ellipse), **箭头** (arrow), **方框** (rectangle) or **画笔** (freehand), then drag on the photo. Each new mark gets a number. Tap a number on the image or in the list below to add or edit its label. You can leave any label blank or write just one note for the whole photo.
-3. Tap **发送标注和说明** (send annotations and notes) to finish. **仅发原图** (send clean image only) discards your edits. **取消** (cancel) discards the draft. Drafts last up to eight minutes. Keep the page open without refreshing while you edit.
+1. **Before** taking or choosing a photo, turn on **Annotate and ask**. Tap **Take and annotate** or **Choose from library**. The PC holds the clean image in memory until you submit the draft.
+2. Choose a drawing tool and drag on the photo to add an ellipse, arrow, rectangle or freehand mark. Each new mark gets a number. Tap a number on the image or in the list below to add or edit its label. You can leave any label blank or write just one note for the whole photo.
+3. Tap **Send annotations** to finish. **Photo only** discards your edits. **Cancel** discards the draft. You can switch languages while editing without losing your marks or text. Drafts last up to eight minutes. Keep the page open without refreshing while you edit.
 
-<img src="docs/editor.png" width="292" alt="The phone editor shows three numbered ports. The labels below the image identify 1 as data, 2 as power and 3 as audio.">
+<img src="docs/editor-en.png" width="292" alt="English annotation editor with three numbered ports. The labels below the photo identify 1 as Data, 2 as Power and 3 as Audio.">
 
-For the example above, ask “Read the photo I just sent and check the numbered labels.” You should get **1 — data port, 2 — power port, 3 — audio port**. Then ask “What does the text next to number 2 tell you about that port?”
+For the example above, ask “Read the photo I just sent and check the numbered labels.” You should get **1 — Data, 2 — Power, 3 — Audio**. Then ask “What does the text next to number 2 tell you about that port?”
 
 - A **photo ID** such as `a1b2c3d4` selects an inbox photo. A **mark number** starts at 1 and applies only to that photo. In a new chat, say “Open photo `a1b2c3d4` and look at mark 2.”
 - The preview shows only shapes and numbers. Each photo supports up to 80 marks with separate labels and one optional overall note. If you delete a mark before sending, the remaining marks are renumbered and each keeps its own label.
@@ -165,9 +169,10 @@ the draft. Never guess the latest photo or start waiting automatically.
 Only when a new photo is needed, use a tool that can keep a process open and run
 & $relay --wait 180 | ForEach-Object { $_ }
 After waiting appears, tell the user what to photograph and to look for
-"Codex 正在等图" on the phone. Keep reading the same process. Accept only its
-received result with origin=wait. The busy status means another chat is waiting. The
-no_photo status means cancellation or timeout. Report failures without querying
+"Codex is waiting for a photo" or "Codex 正在等图" on the phone. Keep reading
+the same process. Accept only its received result with origin=wait.
+The busy status means another chat is waiting.
+The no_photo status means cancellation or timeout. Report failures without querying
 the inbox. If the tool cannot keep a process open, use the inbox workflow instead.
 
 For both modes, verify the receipt ID and paths. The clean JPEG must match
@@ -227,11 +232,11 @@ Take a photo of a non-sensitive object and draw three marks. Label mark 1 “Lef
 - Check that the assistant describes the actual object.
 - Expect **1 — Left, 2 — unlabeled, 3 — Right**. This catches labels shifted to the wrong mark.
 - With write access, the item should disappear from the unread list after a successful read. Its ID should still work.
-- If live requests are supported, ask the assistant to wait for a new photo. The phone always says **Codex 正在等图**, even for other assistants. Verify that the waiting chat responds and the inbox gains no new item.
+- If live requests are supported, ask the assistant to wait for a new photo. The phone shows **Codex is waiting for a photo** in English or **Codex 正在等图** in Chinese, even for other assistants. Verify that the waiting chat responds and the inbox gains no new item.
 
 ## Storage and privacy
 
-In the receiver window, click **打开照片文件夹** (open photos folder). This opens **拍给电脑** inside your Windows Pictures folder, even if Windows has redirected Pictures elsewhere. Keep the folder and file names as shown.
+In the receiver window, click **Open photos**. This opens **拍给电脑** inside your Windows Pictures folder, even if Windows has redirected Pictures elsewhere. Keep the folder and file names as shown.
 
 | Location | Contents |
 | --- | --- |
@@ -242,22 +247,23 @@ In the receiver window, click **打开照片文件夹** (open photos folder). Th
 
 **Annotations do not redact the photo.** Your assistant can see the clean image. Remove sensitive content before sending. The receiver offers no remote browsing or download of stored photos. When you ask an assistant to open a photo, its own service settings govern how it processes images and text. Cloud backup or sync for your Pictures folder may also copy these files.
 
-Keep the QR code, full pairing link and `pairing.json` private. If exposed, click **重置配对** (reset pairing) on the PC and save the new phone shortcut. To remove a photo from local storage, use the same full ID to remove its clean image, annotations, receipt and read marker.
+Keep the QR code, full pairing link and `pairing.json` private. If exposed, click **Reset pairing** on the PC and save the new phone shortcut. To remove a photo from local storage, use the same full ID to remove its clean image, annotations, receipt and read marker.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| The phone shortcut cannot reach the page. | Start the receiver. Check that the devices can reach each other, select the correct network adapter and click **刷新网络** (refresh network). A VPN, guest Wi-Fi, client isolation or a firewall can block the connection. |
-| The shortcut stopped working after a Wi-Fi change. | The permanent link works across networks that allow direct connections and `.local` name resolution. Try **临时 IP 入口** (temporary IP link) and scan its code while keeping the original shortcut. The receiver uses TCP 41783 and local name resolution uses UDP 5353. |
-| The assistant cannot find a photo. | Finish editing with **发送标注和说明**. Check the phone receipt. **已放入 AI 收件箱** means the photo reached the inbox. **请回电脑查看当前对话** means it went to a waiting chat. For an inbox photo you already read, specify its ID. |
+| My phone forgets the language I chose. | The permanent link and temporary IP link store separate preferences. Set the language on the permanent link and allow the browser to keep site data. Clearing that data resets your choice. |
+| The phone shortcut cannot reach the page. | Start the receiver. Check that the devices can reach each other, select the correct network adapter and click **Refresh**. A VPN, guest Wi-Fi, client isolation or a firewall can block the connection. |
+| The shortcut stopped working after a Wi-Fi change. | The permanent link works across networks that allow direct connections and `.local` name resolution. Try **Temporary IP** and scan its code while keeping the original shortcut. The receiver uses TCP 41783 and local name resolution uses UDP 5353. |
+| The assistant cannot find a photo. | Finish editing with **Send annotations**. Check your phone for **Saved to the AI inbox** or **Return to the waiting chat on your PC** to see where the photo went. For an inbox photo you already read, specify its ID. |
 | The assistant returns only a file path. | Check that its image tool can access and open that local path. If the assistant only runs commands, attach the images manually. |
 | Codex does not invoke the skill. | Confirm you installed with `-Codex`. Open a new chat and try `$photo-relay Read the photo I just sent from my phone.` Check the installation directory if you use `CODEX_HOME`. |
 | The installer or receiver fails to start. | Extract the entire ZIP, open PowerShell 7 with `pwsh` in the folder containing `Install.ps1` and check that the x64 .NET 9 Desktop Runtime is installed. |
 
 ## Update or remove Photo Relay
 
-- **Update** — End any live wait and exit the receiver. Extract the new package and rerun the installer with the same options. It backs up replaced program, instruction and skill files under `%LOCALAPPDATA%\PhotoRelay\backups`. Your pairing and photos are preserved. Restart the receiver and refresh the permanent link on your phone. Photos from 1.x do not automatically appear in the new inbox.
+- **Update** — End any live wait and exit the receiver. Extract the new package and rerun the installer with the same options. It backs up replaced program, instruction and skill files under `%LOCALAPPDATA%\PhotoRelay\backups`. Your pairing and photos are preserved. Restart the receiver, open your existing phone shortcut and refresh the page once to load the new language button. Photos from 1.x do not automatically appear in the new inbox.
 - **Pause** — Exit the receiver. Saved inbox photos remain readable by ID.
 - **Remove the integration** — Exit the receiver. Remove the Start menu shortcut, the `skills\photo-relay` folder in your Codex directory and the block from `<!-- photo-relay:begin -->` through `<!-- photo-relay:end -->` in `AGENTS.md`. Keep other rules intact. Remove any skill or instructions you added to other assistants. Removing the receiver leaves your photos in place.
 
@@ -268,7 +274,7 @@ Keep the QR code, full pairing link and `pairing.json` private. If exposed, clic
 
 To build from source, install the .NET 9 SDK and PowerShell 7. Run `.\PhotoRelay\build.ps1` from the repository root. The [build script](PhotoRelay/build.ps1) fetches pinned QRCoder and ASP.NET Core packages from NuGet, verifies their hashes and writes `PhotoRelay\bin\release-app\PhotoRelay.exe`. See [PhotoRelay](PhotoRelay) for third-party licenses and notices.
 
-The tests use synthetic photos, temporary configuration and loopback port 41784. Browser tests use Chrome or Edge. Run these commands from the repository root after building. To test the extracted Windows package, skip the build and append `--exe app/PhotoRelay.exe` to each of the last three commands.
+The tests use synthetic photos, temporary configuration and loopback port 41784. Browser tests use Chrome or Edge. Run these commands from the repository root after building. To test the extracted Windows package, skip the build and append `--exe app/PhotoRelay.exe` to each of the last four commands.
 
 ```powershell
 python -m pip install pillow playwright
@@ -276,6 +282,7 @@ python -B qa/portable_test.py
 python -B qa/resident_test.py
 python -B qa/v2_test.py --browser
 python -B qa/labels_test.py --browser
+python -B qa/language_test.py --browser
 ```
 
 </details>
