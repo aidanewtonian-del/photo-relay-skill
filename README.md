@@ -2,6 +2,8 @@
 
 **简体中文** · [English](./README.en.md)
 
+> **已在 Agensi 使用 Photo Relay Annotation Reader？** 直接附图无需安装。想用手机实时传图，请确认 Skill 为 **1.1.0 或更高版本**，再按 [Agensi 用户快速安装](#agensi-用户快速安装) 只装 Windows 接收端。已配对的用户可以直接[试传一张照片](#ai-等图拍完继续当前对话)。
+
 **用手机给电脑上的 AI 拍一张照。** 打开手机桌面快捷方式，拍照或选图，回到想用的聊天说「读取刚发的照片」。也可以让 AI 先等图，拍完直接接着聊。手机用浏览器就能操作，无需安装 App。
 
 **电脑和手机可以各选一种语言。** 在接收窗口或手机页面顶部，点 **English** 切到英文，点 **中文** 切回简体中文。切换立即生效，无需刷新页面或重新扫码。
@@ -22,7 +24,7 @@
 
 | 下载 v2.2.0 | 适合谁 | 解压后能找到什么 |
 | --- | --- | --- |
-| [Windows x64 完整包](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) | 第一次安装、升级接收端、使用 Codex | `Install.ps1`、`app\PhotoRelay.exe`、`skills\photo-relay`、`快速上手.html` |
+| [Windows x64 完整包](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) | Agensi 用户首次接收手机照片、全新安装或升级接收端 | `Install.ps1`、`app\PhotoRelay.exe`、`skills\photo-relay`、`快速上手.html` |
 | [独立 Skill 包](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-skill-v2.2.0.zip) | 已有接收端，或想让其他 AI 读取已保存的照片 | `photo-relay` 文件夹，含规则、协议和 Python 读取脚本，不含接收程序 |
 
 也可以查看 [最新发布版本](https://github.com/aidanewtonian-del/photo-relay-skill/releases/latest)。GitHub 的「Code → Download ZIP」提供[需要自行编译的源码](#编译和测试)。
@@ -36,9 +38,25 @@
 > [!IMPORTANT]
 > v2.2.0 依赖的 .NET 9 已于 2026 年 11 月 10 日[结束官方支持](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)。请在部署前评估这一限制。手机到电脑使用明文 HTTP，仅在可信局域网内使用，不要把接收端口转发到公网。
 
-### 2. 安装接收端和 Codex Skill
+### 2. 选择安装方式
 
-将完整包**全部解压**。打开能看见 `Install.ps1` 的文件夹，在地址栏输入 `pwsh` 并回车，然后运行下列命令。
+#### Agensi 用户快速安装
+
+1. 先核对[电脑和手机要求](#1-准备电脑和手机)。接收端 2.2.0 需要 Windows x64 和 .NET 9 桌面运行时。AI 助手需要能在这台电脑上持续运行 PowerShell 命令、读取本地文件和查看图片。实时传图无需 Python。
+2. 下载 [photo-relay-windows-x64-v2.2.0.zip](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) 并**全部解压**。`photo-relay-skill-v2.2.0.zip` 只含技能。便携试运行不会把接收端放到 Agensi 版查找的默认路径。
+3. 打开含 `Install.ps1` 的文件夹，在资源管理器地址栏输入 `pwsh` 并回车。在 PowerShell 7 中只运行下面这一条安装命令。
+
+   ```powershell
+   .\Install.ps1
+   ```
+
+4. 在同一窗口按[第 3 步](#3-扫码一次保存手机快捷方式)打开接收端并扫码。配对后直接[让 AI 等图](#ai-等图拍完继续当前对话)。
+
+这条命令会把接收端安装到 `%LOCALAPPDATA%\PhotoRelay`，不会安装额外的 Skill，也不会改动 `AGENTS.md` 或创建开始菜单快捷方式。已有 Agensi 版的用户可以跳过下方的 Codex 安装命令。
+
+#### 首次安装本仓库的 Codex Skill
+
+如果你还没有相应的 Skill，想安装本仓库的 `photo-relay` 和接收端，请完整解压 Windows 包，在含 `Install.ps1` 的文件夹中打开 PowerShell 7，运行以下命令。
 
 ```powershell
 .\Install.ps1 -Codex -Shortcut
@@ -67,11 +85,13 @@
 
 2. 确认「电脑网络」选中了手机能访问的网络。用手机扫描窗口里的 **固定入口** 二维码，在浏览器中打开。
 3. 等页面显示「已打开固定入口」，从浏览器菜单选择「添加到主屏幕」。如果显示「临时 IP 入口」，先点「打开固定入口」，再保存图标。
-4. 保持接收窗口开启，可以最小化。若显示「主动接收已暂停」，点「开启主动接收」。
+4. 首次测试时保持接收窗口开启，可以最小化。Agensi 实时传图直接进入[等图测试](#ai-等图拍完继续当前对话)。只有希望在 AI 没有等图时主动发送，才需要开启「主动接收」。
 
-以后想随时发图，在电脑开始菜单点一次 **拍给电脑（后台接收）**，手机直接点桌面图标。双击电脑托盘图标可打开窗口，右键可退出。关闭接收窗口也会停止接收。仅在 AI 要求补拍时使用，可以让 AI 临时启动等图，无需一直挂在后台。
+使用 `-Shortcut` 安装后，可以从开始菜单启动 **拍给电脑（后台接收）**。双击托盘图标可打开窗口，右键可退出。关闭接收窗口也会停止接收。只使用实时等图时，配对后可以让 AI 按需启动接收端。
 
 ## 第一次发图
+
+**Agensi 用户请先试[实时等图](#ai-等图拍完继续当前对话)。** 下面的主动收件和已读标记适用于本仓库的 `photo-relay`。Agensi 版 1.1.0 可用 Python 3.10+ 在用户指定的文件夹中只读查询已完成的主动收件记录。
 
 ### 主动发送，自己选聊天
 
@@ -85,11 +105,14 @@
 
 ### AI 等图，拍完继续当前对话
 
-可以在聊天里直接试一句话。
+在电脑上使用已启用该 Skill 的聊天，先发出等图请求，再操作手机。
 
 > 我想确认这个设备的型号。请等我拍一张背面铭牌，收到后读出型号。
 
-等 AI 提醒后，打开手机快捷方式。**看到「Codex 正在等图」再拍**，确认后回到对话查看结果。默认先等 180 秒，进入标注编辑后可延长。要停止等待，可以在电脑窗口点「取消本次等待」。
+1. 等 AI 提醒后打开手机快捷方式。确认页面显示 **Codex 正在等图**（Codex is waiting for a photo）。如果显示「电脑已准备好」，先别发送，以免照片进入主动收件箱。
+2. 直接拍照时点 **拍照发送**（Take and send），拍好并确认后直接看第 4 步。需要圈出细节时，先打开 **标注和提问**（Annotate and ask），再点 **拍照后标注**（Take and annotate）或 **从相册选一张**（Choose from library）。
+3. 如果开启了标注，在图上圈选细节，点编号填写文字，再点 **发送标注和说明**（Send annotations）。「仅发原图」会舍弃标注。
+4. 看到 **已送达**（Delivered）后回到原聊天查看结果，无需再发消息。每次请求只等一张，初始等待为 180 秒，编辑标注时可延长。要停止等待，可以在电脑窗口点「取消本次等待」。
 
 这次照片只交给正在等图的对话。即使手机也显示照片编号，它也不会进入主动收件箱。想把图留给其他聊天时，请先取消等图，并确认电脑已开启主动接收。
 
@@ -146,6 +169,8 @@ if (Test-Path -LiteralPath $target) {
 ```text
 在 Windows 上使用「拍给电脑」时，在 PowerShell 7 中先设置
 $relay = "$env:LOCALAPPDATA\PhotoRelay\PhotoRelay.exe"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+按 UTF-8 逐行解析命令返回的 JSON。
 每次新开 PowerShell 都要重新设置。无关任务不访问收件箱。已有聊天附件时优先看附件。
 
 用户明确说已从手机发图时，执行
@@ -177,6 +202,7 @@ busy 表示别的对话在等图，no_photo 表示取消或超时。等待失败
 
 ```powershell
 $relay = "$env:LOCALAPPDATA\PhotoRelay\PhotoRelay.exe"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 & $relay --status | ForEach-Object { $_ }
 & $relay --inbox | ForEach-Object { $_ }
 ```
@@ -231,6 +257,8 @@ python3 ./scripts/inbox.py --root "$HOME/Pictures/拍给电脑" --read
 
 | 遇到的情况 | 先检查什么 |
 | --- | --- |
+| Agensi 版找不到接收端 | 确认当前使用 1.1.0 或更高版本，并检查 `%LOCALAPPDATA%\PhotoRelay\PhotoRelay.exe` 是否存在。若只解压了 ZIP，请按[快速安装](#agensi-用户快速安装)完成安装。只支持云端运行的助手无法直接调用本机接收端，可在聊天中附图。 |
+| 中文路径或标注乱码，无法解析回执 | 在运行接收命令的同一个 PowerShell 7 进程中先执行 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`。确保读取输出的工具也使用 UTF-8。 |
 | 手机没有记住语言 | 固定入口和临时 IP 入口会分别保存语言。请在常用的固定入口切换，并允许浏览器保存网站数据。清除网站数据后需重新选择 |
 | 手机图标显示「无法访问此页面」 | 确认电脑接收端已启动，手机和电脑能互访。在窗口选对网卡并点「刷新网络」。VPN、访客 Wi-Fi、设备隔离或防火墙都可能影响连接 |
 | 换了 Wi-Fi 还要重新扫码吗 | 两台设备在新网络上能直连，且支持 `.local` 名称解析时，原固定图标可以继续用。如果固定入口打不开，可以扫码试「临时 IP 入口」，保留原图标。接收端使用 TCP 41783，名称解析使用 UDP 5353 |

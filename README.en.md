@@ -2,6 +2,8 @@
 
 [简体中文](./README.md) · **English**
 
+> **Already using Photo Relay Annotation Reader on Agensi?** Chat attachments need no setup. For live photos, use **v1.1.0 or later** and follow the [Agensi quick start](#agensi-quick-start) to install just the Windows receiver. Already paired? [Try one live photo](#send-directly-to-a-waiting-chat).
+
 **Send a photo from your phone to an AI assistant on your Windows PC.** Open a home screen shortcut, take a photo, then ask your assistant to “read the photo I just sent.” You can also ask the assistant to wait for a new photo and keep working in the same chat. All you need on your phone is a browser.
 
 **Choose a language on each device.** At the top of the PC window or phone page, select **English** to switch to English or **中文** to switch to Simplified Chinese. Each device switches immediately. You can keep using your current shortcut without refreshing the page or pairing again.
@@ -25,7 +27,7 @@ For example, take a photo of the ports on a device and label each one. Ask the a
 
 | Download v2.2.0 | Choose this if… | Contents |
 | --- | --- | --- |
-| [Full package for Windows x64](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) | You are installing for the first time, upgrading the receiver or setting up Codex. | `Install.ps1`, `app\PhotoRelay.exe`, `skills\photo-relay` and the Chinese quick start guide `快速上手.html` |
+| [Full package for Windows x64](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) | You use Agensi and need the receiver, are setting up Codex for the first time or want to upgrade the receiver. | `Install.ps1`, `app\PhotoRelay.exe`, `skills\photo-relay` and the Chinese quick start guide `快速上手.html` |
 | [Skill only](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-skill-v2.2.0.zip) | You already have the receiver or want another assistant to read saved photos. | A `photo-relay` folder with instructions, the protocol and a Python reader. This ZIP does not include the receiver. |
 
 See the [latest release](https://github.com/aidanewtonian-del/photo-relay-skill/releases/latest) for newer packages. GitHub’s **Code → Download ZIP** gives you the [source code to build yourself](#build-and-test).
@@ -39,9 +41,25 @@ See the [latest release](https://github.com/aidanewtonian-del/photo-relay-skill/
 > [!IMPORTANT]
 > Version 2.2.0 depends on .NET 9, which [reached end of support on November 10, 2026](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core). Consider this before deploying it. Photo Relay uses unencrypted HTTP between the phone and PC. Use it only on a trusted local network and never forward the receiver port to the internet.
 
-### 2. Install the receiver and Codex skill
+### 2. Choose an installation
 
-Extract the entire Windows ZIP. In File Explorer, open the folder containing `Install.ps1`. Type `pwsh` in the address bar, press Enter and run the following command.
+#### Agensi quick start
+
+1. Check the [requirements](#1-check-the-requirements) first. Receiver 2.2.0 requires Windows x64 and the .NET 9 Desktop Runtime. Your assistant must be able to keep a PowerShell command running on this PC, read local files and view images. Live photos work without Python.
+2. Download [photo-relay-windows-x64-v2.2.0.zip](https://github.com/aidanewtonian-del/photo-relay-skill/releases/download/v2.2.0/photo-relay-windows-x64-v2.2.0.zip) and **extract the entire ZIP**. The smaller `photo-relay-skill-v2.2.0.zip` contains only a skill. Running the portable app from the extracted folder skips the installation path used by the Agensi reader.
+3. In File Explorer, open the folder containing `Install.ps1`. Type `pwsh` in the address bar and press Enter. In PowerShell 7, run just this installer command.
+
+   ```powershell
+   .\Install.ps1
+   ```
+
+4. In the same window, follow [step 3](#3-pair-once-and-save-a-home-screen-shortcut) to open the receiver and pair your phone. Then [ask your assistant to wait for a photo](#send-directly-to-a-waiting-chat).
+
+This installs the receiver in `%LOCALAPPDATA%\PhotoRelay`. It leaves your Agensi skill and `AGENTS.md` unchanged and skips the Start menu shortcut. If you use the Agensi reader, skip the Codex installer command below.
+
+#### First-time setup with this repository’s Codex skill
+
+To install both the receiver and this repository’s `photo-relay` skill, extract the entire Windows ZIP and open PowerShell 7 in the folder containing `Install.ps1`. Run the following command.
 
 ```powershell
 .\Install.ps1 -Codex -Shortcut
@@ -70,9 +88,9 @@ The PC checks your Windows display language and the phone checks your browser’
 
 2. Under **PC network**, select a network your phone can reach. Scan the QR code marked **Permanent link** and open it in your phone browser.
 3. Check for **Permanent link active**. If you opened a temporary IP link, tap **Open permanent link** first. Then choose **Add to Home Screen** in your browser.
-4. Leave the receiver open or minimized. If you see **Inbox paused**, click **Enable inbox**.
+4. Leave the receiver open or minimized for the first test. Agensi users can now [try one live photo](#send-directly-to-a-waiting-chat). You only need **Enable inbox** if you want to send photos while no chat is waiting.
 
-For everyday use, start **拍给电脑（后台接收）** from the Windows Start menu, then tap the shortcut on your phone. If typing the Chinese name is inconvenient, run this equivalent command.
+If you installed with `-Shortcut`, you can start **拍给电脑（后台接收）** from the Windows Start menu. To start the background receiver without a shortcut, run this command.
 
 ```powershell
 & "$env:LOCALAPPDATA\PhotoRelay\PhotoRelay.exe" --resident
@@ -81,6 +99,8 @@ For everyday use, start **拍给电脑（后台接收）** from the Windows Star
 Double-click the tray icon to open the receiver, or right-click it to quit. Closing the receiver window stops reception. If you only send photos when your assistant asks, it can start a temporary receiver on demand.
 
 ## Send your first photo
+
+**On Agensi, start with [a live request](#send-directly-to-a-waiting-chat).** The automatic inbox lookup and read markers below belong to the `photo-relay` skill in this repository. The Agensi reader v1.1.0 can use Python 3.10+ to look up completed inbox records in a folder you choose, leaving read status unchanged.
 
 ### Send to the inbox and choose a chat later
 
@@ -94,11 +114,14 @@ If one photo is unread, the assistant opens it. If several are unread, choose by
 
 ### Send directly to a waiting chat
 
-Try asking your assistant for a specific detail.
+On the PC, open a chat with the skill enabled. Ask the assistant to wait before using the phone.
 
 > I need to identify this device. Wait for me to photograph the label on the back, then read the model number.
 
-After the assistant prompts you, open the phone shortcut. **Wait for “Codex is waiting for a photo” before taking the photo.** Confirm it and return to the chat for the answer. The initial wait is 180 seconds by default. Starting an annotation can extend it. To stop waiting, click **Cancel request** on the PC.
+1. Once the assistant is ready, open the shortcut on your phone. Check for **Codex is waiting for a photo** (Codex 正在等图). If the phone says **PC ready**, wait. Sending now would put the photo in the inbox.
+2. For a plain photo, tap **Take and send** (拍照发送) and confirm. To highlight a detail, first turn on **Annotate and ask** (标注和提问). Tap **Take and annotate** (拍照后标注) or **Choose from library** (从相册选一张).
+3. For an annotated photo, draw a mark, tap its number to add a label and tap **Send annotations** (发送标注和说明). **Photo only** discards your annotations.
+4. When you see **Delivered** (已送达), return to the same chat. No extra message is needed. Each request waits for one photo. The initial wait is 180 seconds and can extend while you edit. To stop waiting, click **Cancel request** on the PC.
 
 A photo sent this way goes only to the waiting chat. Its ID appears on the phone, but you cannot retrieve it from the inbox. If you need the photo in a different chat, cancel the wait and check that the inbox is active before sending.
 
@@ -156,6 +179,8 @@ The bundled [skill](skills/photo-relay/SKILL.md) and [Codex instructions](Codex-
 Use Photo Relay only for relevant requests. Prefer chat attachments unless the user
 specifically requests a phone photo. In each new PowerShell 7 session on Windows, set
 $relay = "$env:LOCALAPPDATA\PhotoRelay\PhotoRelay.exe"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+Decode each line of JSON output as UTF-8.
 
 When the user says they already sent a photo, run
 & $relay --read | ForEach-Object { $_ }
@@ -197,6 +222,7 @@ Set `$relay` once per PowerShell session. The following queries check receiver s
 
 ```powershell
 $relay = "$env:LOCALAPPDATA\PhotoRelay\PhotoRelay.exe"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 & $relay --status | ForEach-Object { $_ }
 & $relay --inbox | ForEach-Object { $_ }
 ```
@@ -253,6 +279,8 @@ Keep the QR code, full pairing link and `pairing.json` private. If exposed, clic
 
 | Symptom | What to check |
 | --- | --- |
+| The Agensi reader cannot find the receiver. | Check for v1.1.0 or later and verify that `%LOCALAPPDATA%\PhotoRelay\PhotoRelay.exe` exists. If you only extracted the ZIP, complete the [Agensi quick start](#agensi-quick-start). If your assistant runs only in the cloud, attach the photo in chat. |
+| Chinese labels or file paths look garbled, or the receipt cannot be parsed. | Run `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)` in the same PowerShell 7 process before the receiver command. The tool reading its output must also decode UTF-8. |
 | My phone forgets the language I chose. | The permanent link and temporary IP link store separate preferences. Set the language on the permanent link and allow the browser to keep site data. Clearing that data resets your choice. |
 | The phone shortcut cannot reach the page. | Start the receiver. Check that the devices can reach each other, select the correct network adapter and click **Refresh**. A VPN, guest Wi-Fi, client isolation or a firewall can block the connection. |
 | The shortcut stopped working after a Wi-Fi change. | The permanent link works across networks that allow direct connections and `.local` name resolution. Try **Temporary IP** and scan its code while keeping the original shortcut. The receiver uses TCP 41783 and local name resolution uses UDP 5353. |
